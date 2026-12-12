@@ -7,4 +7,5 @@ COPY db ./db
 COPY tests ./tests
 ENV NODE_ENV=production
 EXPOSE 4000
+USER node
 CMD ["npm", "start"]

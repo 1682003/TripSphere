@@ -1,0 +1,1333 @@
+
+========== CURRENT DOCKER COMPOSE CONFIGURATION ==========
+FILE: .\compose.yaml
+   1: services:
+   2:   postgres:
+   3:     image: postgres:16-alpine
+   4:     container_name: tripsphere-postgres
+   5:     restart: unless-stopped
+   6:     environment:
+   7:       POSTGRES_DB: ${POSTGRES_DB}
+   8:       POSTGRES_USER: ${POSTGRES_USER}
+   9:       POSTGRES_PASSWORD: [REDACTED]${POSTGRES_PASSWORD}
+  10:     ports:
+  11:       - "55435:5432"
+  12:     volumes:
+  13:       - tripsphere_postgres_data:/var/lib/postgresql/data
+  14:       - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+  15:     healthcheck:
+  16:       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+  17:       interval: 10s
+  18:       timeout: 5s
+  19:       retries: 10
+  20:       start_period: 15s
+  21:     networks:
+  22:       - tripsphere-network
+  23:
+  24:   redis:
+  25:     image: redis:7-alpine
+  26:     container_name: tripsphere-redis
+  27:     restart: unless-stopped
+  28:     command: ["redis-server", "--appendonly", "yes"]
+  29:     ports:
+  30:       - "6382:6379"
+  31:     volumes:
+  32:       - tripsphere_redis_data:/data
+  33:     healthcheck:
+  34:       test: ["CMD", "redis-cli", "ping"]
+  35:       interval: 10s
+  36:       timeout: 3s
+  37:       retries: 5
+  38:     networks:
+  39:       - tripsphere-network
+  40:
+  41:   backend:
+  42:     build:
+  43:       context: ./backend
+  44:     container_name: tripsphere-backend
+  45:     restart: unless-stopped
+  46:     environment:
+  47:       NODE_ENV: production
+  48:       PORT: 4000
+  49:       DATABASE_URL: ${DATABASE_URL}
+  50:       JWT_ACCESS_SECRET: [REDACTED]${JWT_ACCESS_SECRET}
+  51:       REDIS_URL: ${REDIS_URL}
+  52:       PRICING_SERVICE_URL: http://pricing-service:8001
+  53:       CORS_ORIGIN: http://localhost:13311
+  54:     ports:
+  55:       - "14011:4000"
+  56:     depends_on:
+  57:       postgres:
+  58:         condition: service_healthy
+  59:       redis:
+  60:         condition: service_healthy
+  61:     healthcheck:
+  62:       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  63:       interval: 15s
+  64:       timeout: 5s
+  65:       retries: 5
+  66:       start_period: 20s
+  67:     networks:
+  68:       - tripsphere-network
+  69:
+  70:   pricing-service:
+  71:     build:
+  72:       context: ./pricing-service
+  73:     container_name: tripsphere-pricing
+  74:     restart: unless-stopped
+  75:     environment:
+  76:       PORT: 8001
+  77:     ports:
+  78:       - "18002:8001"
+  79:     healthcheck:
+  80:       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+  81:       interval: 15s
+  82:       timeout: 5s
+  83:       retries: 5
+  84:       start_period: 10s
+  85:     networks:
+  86:       - tripsphere-network
+  87:
+  88:   search-service:
+  89:     build:
+  90:       context: ./search-service
+  91:     container_name: tripsphere-search
+  92:     restart: unless-stopped
+  93:     environment:
+  94:       PORT: 8002
+  95:       DATABASE_URL: ${DATABASE_URL}
+  96:     ports:
+  97:       - "18003:8002"
+  98:     depends_on:
+  99:       postgres:
+ 100:         condition: service_healthy
+ 101:     healthcheck:
+ 102:       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+ 103:       interval: 15s
+ 104:       timeout: 5s
+ 105:       retries: 5
+ 106:       start_period: 15s
+ 107:     networks:
+ 108:       - tripsphere-network
+ 109:   frontend:
+ 110:     build:
+ 111:       context: ./frontend
+ 112:       args:
+ 113:         NEXT_PUBLIC_API_URL: http://localhost:14011
+ 114:         NEXT_PUBLIC_PRICING_URL: http://localhost:18002
+ 115:     container_name: tripsphere-frontend
+ 116:     restart: unless-stopped
+ 117:     environment:
+ 118:       NODE_ENV: production
+ 119:       HOSTNAME: 0.0.0.0
+ 120:       NEXT_PUBLIC_API_URL: http://localhost:14011
+ 121:       NEXT_PUBLIC_PRICING_URL: http://localhost:18002
+ 122:     ports:
+ 123:       - "13311:3000"
+ 124:     depends_on:
+ 125:       backend:
+ 126:         condition: service_healthy
+ 127:       pricing-service:
+ 128:         condition: service_healthy
+ 129:     healthcheck:
+ 130:       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ 131:       interval: 20s
+ 132:       timeout: 5s
+ 133:       retries: 5
+ 134:       start_period: 30s
+ 135:     networks:
+ 136:       - tripsphere-network
+ 137:
+ 138: volumes:
+ 139:   tripsphere_postgres_data:
+ 140:   tripsphere_redis_data:
+ 141:
+ 142: networks:
+ 143:   tripsphere-network:
+ 144:     driver: bridge
+ 145:
+ 146:
+
+========== DOCKERFILE REVIEW ==========
+FILE: frontend\Dockerfile
+   1: FROM node:24-alpine AS deps
+   2: WORKDIR /app
+   3: COPY package*.json ./
+   4: RUN npm install
+   5:
+   6: FROM node:24-alpine AS builder
+   7: WORKDIR /app
+   8: COPY --from=deps /app/node_modules ./node_modules
+   9: COPY . .
+  10: ARG NEXT_PUBLIC_API_URL=http://localhost:14011
+  11: ARG NEXT_PUBLIC_PRICING_URL=http://localhost:18002
+  12: ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+  13: ENV NEXT_PUBLIC_PRICING_URL=$NEXT_PUBLIC_PRICING_URL
+  14: ENV NEXT_TELEMETRY_DISABLED=1
+  15: RUN npm run build
+  16:
+  17: FROM node:24-alpine AS runner
+  18: WORKDIR /app
+  19: ENV NODE_ENV=production
+  20: ENV HOSTNAME=0.0.0.0
+  21: ENV NEXT_TELEMETRY_DISABLED=1
+  22: COPY --from=builder /app/public ./public
+  23: COPY --from=builder /app/.next/standalone ./
+  24: COPY --from=builder /app/.next/static ./.next/static
+  25: EXPOSE 3000
+  26: CMD ["node", "server.js"]
+  27:
+
+========== DOCKERFILE REVIEW ==========
+FILE: backend\Dockerfile
+   1: FROM node:24-alpine
+   2: WORKDIR /app
+   3: COPY package*.json ./
+   4: RUN npm ci --omit=dev
+   5: COPY src ./src
+   6: COPY db ./db
+   7: COPY tests ./tests
+   8: ENV NODE_ENV=production
+   9: EXPOSE 4000
+  10: CMD ["npm", "start"]
+
+========== DOCKERFILE REVIEW ==========
+FILE: pricing-service\Dockerfile
+   1: FROM python:3.12-slim
+   2: WORKDIR /app
+   3: COPY requirements.txt .
+   4: RUN pip install --no-cache-dir -r requirements.txt
+   5: COPY app ./app
+   6: COPY tests ./tests
+   7: EXPOSE 8001
+   8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
+   9:
+
+========== DOCKERFILE REVIEW ==========
+FILE: search-service\Dockerfile
+   1: FROM python:3.12-slim
+   2:
+   3: ENV PYTHONDONTWRITEBYTECODE=1
+   4: ENV PYTHONUNBUFFERED=1
+   5:
+   6: WORKDIR /app
+   7:
+   8: COPY requirements.txt .
+   9: RUN pip install --no-cache-dir -r requirements.txt
+  10:
+  11: COPY app ./app
+  12: COPY tests ./tests
+  13:
+  14: EXPOSE 8002
+  15:
+  16: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
+
+========== DOCKERFILE REVIEW ==========
+NOT FOUND: Dockerfile
+
+========== GIT IGNORE RULES ==========
+FILE: .gitignore
+   1: node_modules/
+   2: .next/
+   3: out/
+   4: dist/
+   5: coverage/
+   6: .env
+   7: .env.*
+   8: !.env.example
+   9: __pycache__/
+  10: .pytest_cache/
+  11: .venv/
+  12: venv/
+  13: *.pyc
+  14: *.log
+  15: .DS_Store
+  16: .idea/
+  17: .vscode/
+  18:
+  19: # Assessment 10 â€” collaboration and test artifacts
+  20: !.env.sample
+  21: playwright-report/
+  22: test-results/
+
+========== DOCKER IGNORE RULES ==========
+NOT FOUND: .dockerignore
+
+========== ENVIRONMENT TEMPLATE — VALUES REDACTED ==========
+FILE: .env.example
+   1: POSTGRES_DB=tripsphere
+   2: POSTGRES_USER=tripsphere_app
+   3: POSTGRES_PASSWORD= [REDACTED]
+   4: DATABASE_URL=postgresql://tripsphere_app:CHANGE_ME@postgres:5432/tripsphere
+   5: JWT_ACCESS_SECRET= [REDACTED]
+   6: REDIS_URL=redis://redis:6379/0
+   7: BACKEND_PORT=4000
+   8: PRICING_PORT=8001
+   9: FRONTEND_PORT=3000
+
+========== APPLICATION CONFIGURATION ==========
+FILE: frontend\next.config.ts
+   1: import type { NextConfig } from "next";
+   2:
+   3: const nextConfig: NextConfig = {
+   4:   output: "standalone",
+   5:   poweredByHeader: false
+   6: };
+   7:
+   8: export default nextConfig;
+
+========== APPLICATION CONFIGURATION ==========
+NOT FOUND: frontend\next.config.js
+
+========== APPLICATION CONFIGURATION ==========
+NOT FOUND: frontend\next.config.mjs
+
+========== APPLICATION CONFIGURATION ==========
+FILE: frontend\package.json
+   1: {
+   2:   "name": "tripsphere-frontend",
+   3:   "version": "1.0.0",
+   4:   "private": true,
+   5:   "scripts": {
+   6:     "dev": "next dev --hostname 0.0.0.0",
+   7:     "build": "next build",
+   8:     "start": "next start --hostname 0.0.0.0",
+   9:     "lint": "eslint ."
+  10:   },
+  11:   "dependencies": {
+  12:     "next": "16.5.1",
+  13:     "react": "19.2.0",
+  14:     "react-dom": "19.2.0"
+  15:   },
+  16:   "devDependencies": {
+  17:     "@tailwindcss/postcss": "^4.3.5",
+  18:     "@types/node": "22.15.30",
+  19:     "@types/react": "19.2.0",
+  20:     "@types/react-dom": "19.2.0",
+  21:     "eslint": "9.29.0",
+  22:     "eslint-config-next": "16.5.1",
+  23:     "tailwindcss": "^4.3.5",
+  24:     "typescript": "5.8.3"
+  25:   }
+  26: }
+
+========== APPLICATION CONFIGURATION ==========
+FILE: backend\package.json
+   1: {
+   2:     "name":  "tripsphere-backend",
+   3:     "version":  "1.0.0",
+   4:     "private":  true,
+   5:     "type":  "module",
+   6:     "scripts":  {
+   7:                     "start":  "node src/server.js",
+   8:                     "dev":  "node --watch src/server.js",
+   9:                     "test":  "node --env-file=../.env --import=./tests/setup-host-db.js --test --test-concurrency=1",
+  10:                     "db:migrate":  "node db/migrate.js",
+  11:                     "db:migrate:check":  "node --check db/migrate.js"
+  12:                 },
+  13:     "dependencies":  {
+  14:                          "cors":  "2.8.5",
+  15:                          "express":  "5.1.0",
+  16:                          "helmet":  "8.1.0",
+  17:                          "pg":  "8.16.3",
+  18:                          "pino-http":  "10.5.0",
+  19:                          "zod":  "4.1.12"
+  20:                      },
+  21:     "devDependencies":  {
+  22:
+  23:                         }
+  24: }
+
+========== APPLICATION CONFIGURATION ==========
+NOT FOUND: backend\server.js
+
+========== APPLICATION CONFIGURATION ==========
+FILE: backend\src\server.js
+   1: import { getNightlyAvailability } from "./inventory.js";
+   2: import express from "express";
+   3: import cors from "cors";
+   4: import helmet from "helmet";
+   5: import pinoHttp from "pino-http";
+   6: import { randomUUID, randomBytes } from "node:crypto";
+   7: import { z } from "zod";
+   8: import { pool, checkDatabase } from "./db.js";
+   9: import bookingRouter from "./routes/booking.js";
+  10: import lifecycleRouter from "./routes/lifecycle.js";
+  11: import authRouter from "./routes/auth.js";
+  12: import integrationRouter from "./routes/integrations.js";
+  13: const app = express();
+  14: const PORT = Number(process.env.PORT || 4000);
+  15: const PRICING_URL =
+  16: process.env.PRICING_SERVICE_URL || "http://pricing-service:8001";
+  17: app.disable("x-powered-by");
+  18: app.use(helmet());
+  19: app.use(cors({
+  20: origin: (process.env.CORS_ORIGIN || "http://localhost:13311").split(","),
+  21: credentials: true
+  22: }));
+  23: app.use(express.json({ limit: "1mb" }));
+  24: app.use((req, res, next) => {
+  25: req.requestId = req.headers["x-request-id"]?.toString() || randomUUID();
+  26: res.setHeader("X-Request-ID", req.requestId);
+  27: next();
+  28: });
+  29: app.use(pinoHttp({
+  30: genReqId: (req) => req.requestId
+  31: }));
+  32: function apiError(res, status, code, message, requestId) {
+  33: return res.status(status).json({
+  34: error: { code, message },
+  35: requestId
+  36: });
+  37: }
+  38: function validDate(value) {
+  39: if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  40: const parsed = new Date(`${value}T00:00:00.000Z`);
+  41: return !Number.isNaN(parsed.getTime()) &&
+  42: parsed.toISOString().slice(0, 10) === value;
+  43: }
+  44: function nightsBetween(checkIn, checkOut) {
+  45: return Math.round(
+  46: (new Date(`${checkOut}T00:00:00Z`) -
+  47: new Date(`${checkIn}T00:00:00Z`)) / 86400000
+  48: );
+  49: }
+  50: const propertyQuerySchema = z.object({
+  51: city: z.string().trim().max(100).optional(),
+  52: q: z.string().trim().max(100).optional(),
+  53: page: z.coerce.number().int().min(1).default(1),
+  54: limit: z.coerce.number().int().min(1).max(50).default(12),
+  55: minRating: z.coerce.number().min(0).max(5).optional()
+  56: });
+  57: app.get("/health", async (req, res) => {
+  58: try {
+  59: const db = await checkDatabase();
+  60: res.json({
+  61: status: "healthy",
+  62: service: "tripsphere-booking-api",
+  63: database: "connected",
+  64: timestamp: db.database_time
+  65: });
+  66: } catch {
+  67: res.status(503).json({
+  68: status: "unhealthy",
+  69: service: "tripsphere-booking-api",
+  70: database: "unavailable"
+  71: });
+  72: }
+  73: });
+  74: app.get("/api/v1", (req, res) => {
+  75: res.json({
+  76: name: "TripSphere API",
+  77: version: "1.0.0",
+  78: endpoints: [
+  79: "/health",
+  80: "/api/v1/meta",
+  81: "/api/v1/properties",
+  82: "/api/v1/properties/:id",
+  83: "/api/v1/room-types",
+  84: "/api/v1/availability",
+  85: "/api/v1/inventory-holds",
+  86: "/api/v1/reservations",
+  87: "/api/v1/reservations/:id/sandbox-payment",
+  88: "/api/v1/reservations/lookup",
+  89: "/api/v1/reservations/:id/cancel",
+  90: "/api/v1/reservations/:id/refund",
+  91: "/api/v1/reservations/:id/itinerary",
+  92:       "/api/v1/integrations/payment/callback",
+  93:       "/api/v1/integrations/maps/geocode",
+  94:       "/api/v1/integrations/inventory/:roomTypeId",
+  95:       "/api/v1/integrations/email/queue",
+  96:       "/api/v1/integrations/email/mock-dispatch"
+  97: ]
+  98: });
+  99: });
+ 100: app.get("/api/v1/meta", (req, res) => {
+ 101: res.json({
+ 102: platform: "TripSphere",
+ 103: version: "1.0.0",
+ 104: currency: "INR",
+ 105: environment: process.env.NODE_ENV || "development"
+ 106: });
+ 107: });
+ 108: app.get("/api/v1/properties", async (req, res, next) => {
+ 109: try {
+ 110: const parsed = propertyQuerySchema.safeParse(req.query);
+ 111: if (!parsed.success) {
+ 112: return res.status(400).json({
+ 113: error: {
+ 114: code: "VALIDATION_ERROR",
+ 115: message: "Invalid search parameters.",
+ 116: details: parsed.error.issues
+ 117: },
+ 118: requestId: req.requestId
+ 119: });
+ 120: }
+ 121: const { city, q, page, limit, minRating } = parsed.data;
+ 122: const offset = (page - 1) * limit;
+ 123: const filters = [
+ 124: city || null,
+ 125: q || null,
+ 126: minRating ?? null
+ 127: ];
+ 128: const result = await pool.query(
+ 129: `SELECT
+ 130: p.id, p.name, p.slug, p.description, p.property_type,
+ 131: p.city, p.country, p.address, p.star_rating,
+ 132: p.average_rating, p.review_count,
+ 133: COALESCE(MIN(r.base_price), 0) AS starting_price,
+ 134: COALESCE(
+ 135: json_agg(
+ 136: json_build_object(
+ 137: 'id', r.id,
+ 138: 'name', r.name,
+ 139: 'description', r.description,
+ 140: 'maxGuests', r.max_guests,
+ 141: 'price', r.base_price,
+ 142: 'currency', r.currency,
+ 143: 'amenities', r.amenities
+ 144: )
+ 145: ) FILTER (WHERE r.id IS NOT NULL),
+ 146: '[]'
+ 147: ) AS rooms
+ 148: FROM properties p
+ 149: LEFT JOIN room_types r
+ 150: ON r.property_id = p.id AND r.is_active = TRUE
+ 151: WHERE p.is_active = TRUE
+ 152: AND ($1::text IS NULL OR LOWER(p.city) = LOWER($1))
+ 153: AND (
+ 154: $2::text IS NULL OR
+ 155: p.name ILIKE '%' || $2 || '%' OR
+ 156: p.city ILIKE '%' || $2 || '%' OR
+ 157: p.description ILIKE '%' || $2 || '%'
+ 158: )
+ 159: AND ($3::numeric IS NULL OR p.average_rating >= $3)
+ 160: GROUP BY p.id
+ 161: ORDER BY p.average_rating DESC, p.review_count DESC
+ 162: LIMIT $4 OFFSET $5`,
+ 163: [...filters, limit, offset]
+ 164: );
+ 165: const count = await pool.query(
+ 166: `SELECT COUNT(*)::int AS total
+ 167: FROM properties p
+ 168: WHERE p.is_active = TRUE
+ 169: AND ($1::text IS NULL OR LOWER(p.city) = LOWER($1))
+ 170: AND (
+ 171: $2::text IS NULL OR
+ 172: p.name ILIKE '%' || $2 || '%' OR
+ 173: p.city ILIKE '%' || $2 || '%' OR
+ 174: p.description ILIKE '%' || $2 || '%'
+ 175: )
+ 176: AND ($3::numeric IS NULL OR p.average_rating >= $3)`,
+ 177: filters
+ 178: );
+ 179: res.json({
+ 180: data: result.rows,
+ 181: pagination: {
+ 182: page,
+ 183: limit,
+ 184: total: count.rows[0].total,
+ 185: totalPages: Math.ceil(count.rows[0].total / limit)
+ 186: },
+ 187: requestId: req.requestId
+ 188: });
+ 189: } catch (error) {
+ 190: next(error);
+ 191: }
+ 192: });
+ 193: app.get("/api/v1/properties/:id", async (req, res, next) => {
+ 194: try {
+ 195: const result = await pool.query(
+ 196: `SELECT
+ 197: p.*,
+ 198: COALESCE(
+ 199: json_agg(
+ 200: json_build_object(
+ 201: 'id', r.id,
+ 202: 'name', r.name,
+ 203: 'description', r.description,
+ 204: 'maxGuests', r.max_guests,
+ 205: 'bedDescription', r.bed_description,
+ 206: 'price', r.base_price,
+ 207: 'currency', r.currency,
+ 208: 'totalRooms', r.total_rooms,
+ 209: 'amenities', r.amenities
+ 210: )
+ 211: ) FILTER (WHERE r.id IS NOT NULL),
+ 212: '[]'
+ 213: ) AS rooms
+ 214: FROM properties p
+ 215: LEFT JOIN room_types r
+ 216: ON r.property_id = p.id AND r.is_active = TRUE
+ 217: WHERE p.id = $1 AND p.is_active = TRUE
+ 218: GROUP BY p.id`,
+ 219: [req.params.id]
+ 220: );
+ 221: if (!result.rowCount) {
+ 222: return apiError(
+ 223: res, 404, "PROPERTY_NOT_FOUND",
+ 224: "Property not found.", req.requestId
+ 225: );
+ 226: }
+ 227: res.json({ data: result.rows[0], requestId: req.requestId });
+ 228: } catch (error) {
+ 229: next(error);
+ 230: }
+ 231: });
+ 232: app.get("/api/v1/room-types", async (req, res, next) => {
+ 233: try {
+ 234: const propertyId = req.query.propertyId
+ 235: ? String(req.query.propertyId)
+ 236: : null;
+ 237: const result = await pool.query(
+ 238: `SELECT
+ 239: r.*,
+ 240: r.base_price AS price_per_night,
+ 241: r.max_guests AS max_occupancy,
+ 242: p.name AS property_name,
+ 243: p.city
+ 244: FROM room_types r
+ 245: JOIN properties p ON p.id = r.property_id
+ 246: WHERE r.is_active = TRUE
+ 247: AND p.is_active = TRUE
+ 248: AND ($1::uuid IS NULL OR r.property_id = $1)
+ 249: ORDER BY r.base_price ASC
+ 250: LIMIT 100`,
+ 251: [propertyId]
+ 252: );
+ 253: res.json({ data: result.rows, requestId: req.requestId });
+ 254: } catch (error) {
+ 255: next(error);
+ 256: }
+ 257: });
+ 258: const bookingSchema = z.object({
+ 259: propertyId: z.string().uuid(),
+ 260: roomTypeId: z.string().uuid(),
+ 261: checkIn: z.string().refine(validDate, "Invalid check-in date"),
+ 262: checkOut: z.string().refine(validDate, "Invalid check-out date"),
+ 263: guests: z.coerce.number().int().min(1).max(100),
+ 264: rooms: z.coerce.number().int().min(1).max(20).default(1),
+ 265: guest: z.object({
+ 266: fullName: z.string().trim().min(2).max(150),
+ 267: email: z.string().trim().email().max(255),
+ 268: phone: z.string().trim().min(8).max(40)
+ 269: })
+ 270: });
+ 271: app.post("/api/v1/reservations", async (req, res, next) => {
+ 272: const parsed = bookingSchema.safeParse(req.body);
+ 273: if (!parsed.success) {
+ 274: return res.status(400).json({
+ 275: error: {
+ 276: code: "VALIDATION_ERROR",
+ 277: message: "Booking details are invalid.",
+ 278: details: parsed.error.issues
+ 279: },
+ 280: requestId: req.requestId
+ 281: });
+ 282: }
+ 283: const input = parsed.data;
+ 284: const idempotencyKey =
+ 285: String(req.headers["idempotency-key"] || req.body.idempotencyKey || "")
+ 286: .trim();
+ 287: if (idempotencyKey.length < 8 || idempotencyKey.length > 200) {
+ 288: return apiError(
+ 289: res, 400, "IDEMPOTENCY_KEY_REQUIRED",
+ 290: "Provide an idempotency key between 8 and 200 characters.",
+ 291: req.requestId
+ 292: );
+ 293: }
+ 294: if (input.checkOut <= input.checkIn) {
+ 295: return apiError(
+ 296: res, 400, "INVALID_STAY_DATES",
+ 297: "Check-out must be after check-in.",
+ 298: req.requestId
+ 299: );
+ 300: }
+ 301: const nights = nightsBetween(input.checkIn, input.checkOut);
+ 302: if (nights < 1 || nights > 365) {
+ 303: return apiError(
+ 304: res, 400, "INVALID_STAY_LENGTH",
+ 305: "Stay length must be between 1 and 365 nights.",
+ 306: req.requestId
+ 307: );
+ 308: }
+ 309: if (new Date(`${input.checkIn}T00:00:00Z`) <
+ 310: new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z")) {
+ 311: return apiError(
+ 312: res, 400, "CHECK_IN_IN_PAST",
+ 313: "Check-in cannot be in the past.",
+ 314: req.requestId
+ 315: );
+ 316: }
+ 317: const existing = await pool.query(
+ 318: `SELECT
+ 319: r.id, r.booking_reference, r.status,
+ 320: r.total_amount, r.currency,
+ 321: r.check_in, r.check_out,
+ 322: r.rooms_count, r.guests_count,
+ 323: p.name AS property_name,
+ 324: rt.name AS room_name
+ 325: FROM reservations r
+ 326: JOIN properties p ON p.id = r.property_id
+ 327: JOIN room_types rt ON rt.id = r.room_type_id
+ 328: WHERE r.idempotency_key = $1`,
+ 329: [idempotencyKey]
+ 330: );
+ 331: if (existing.rowCount) {
+ 332: return res.status(200).json({
+ 333: data: existing.rows[0],
+ 334: idempotentReplay: true,
+ 335: requestId: req.requestId
+ 336: });
+ 337: }
+ 338: const client = await pool.connect();
+ 339: try {
+ 340: await client.query("BEGIN");
+ 341: // Serialize bookings for the same room type.
+ 342: await client.query(
+ 343: "SELECT pg_advisory_xact_lock(hashtext($1))",
+ 344: [input.roomTypeId]
+ 345: );
+ 346: const duplicate = await client.query(
+ 347: `SELECT id, booking_reference, status, total_amount, currency
+ 348: FROM reservations
+ 349: WHERE idempotency_key = $1`,
+ 350: [idempotencyKey]
+ 351: );
+ 352: if (duplicate.rowCount) {
+ 353: await client.query("COMMIT");
+ 354: return res.status(200).json({
+ 355: data: duplicate.rows[0],
+ 356: idempotentReplay: true,
+ 357: requestId: req.requestId
+ 358: });
+ 359: }
+ 360: const roomResult = await client.query(
+ 361: `SELECT
+ 362: r.id, r.property_id, r.name,
+ 363: r.max_guests, r.base_price, r.currency,
+ 364: r.total_rooms
+ 365: FROM room_types r
+ 366: JOIN properties p ON p.id = r.property_id
+ 367: WHERE r.id = $1
+ 368: AND r.property_id = $2
+ 369: AND r.is_active = TRUE
+ 370: AND p.is_active = TRUE
+ 371: FOR UPDATE OF r`,
+ 372: [input.roomTypeId, input.propertyId]
+ 373: );
+ 374: if (!roomResult.rowCount) {
+ 375: await client.query("ROLLBACK");
+ 376: return apiError(
+ 377: res, 404, "ROOM_NOT_FOUND",
+ 378: "The selected room is unavailable.", req.requestId
+ 379: );
+ 380: }
+ 381: const room = roomResult.rows[0];
+ 382: if (input.guests > room.max_guests * input.rooms) {
+ 383: await client.query("ROLLBACK");
+ 384: return apiError(
+ 385: res, 400, "GUEST_CAPACITY_EXCEEDED",
+ 386: "The selected rooms cannot accommodate this number of guests.",
+ 387: req.requestId
+ 388: );
+ 389: }
+ 390: await client.query(
+ 391: `UPDATE inventory_holds
+ 392:  SET status = 'expired'
+ 393:  WHERE room_type_id = $1
+ 394:    AND status = 'active'
+ 395:    AND expires_at <= NOW()
+ 396:    AND check_in < $3::date
+ 397:    AND check_out > $2::date`,
+ 398: [room.id, input.checkIn, input.checkOut]
+ 399: );
+ 400: const nightlyAvailability = await getNightlyAvailability(
+ 401:       client, room.id, input.checkIn, input.checkOut, room.total_rooms
+ 402:     );
+ 403:
+ 404:     const available = nightlyAvailability.availableRooms;
+ 405:     if (available < input.rooms) {
+ 406: await client.query("ROLLBACK");
+ 407: return apiError(
+ 408: res, 409, "ROOMS_UNAVAILABLE",
+ 409: "Not enough rooms are available for these dates.",
+ 410: req.requestId
+ 411: );
+ 412: }
+ 413: const pricingResponse = await fetch(
+ 414: `${PRICING_URL}/api/v1/pricing/calculate`,
+ 415: {
+ 416: method: "POST",
+ 417: headers: { "Content-Type": "application/json" },
+ 418: signal: AbortSignal.timeout(8000),
+ 419: body: JSON.stringify({
+ 420: nightly_rate: String(room.base_price),
+ 421: nights,
+ 422: rooms: input.rooms,
+ 423: guests: input.guests,
+ 424: currency: room.currency,
+ 425: tax_percent: 12
+ 426: })
+ 427: }
+ 428: );
+ 429: if (!pricingResponse.ok) {
+ 430: throw new Error("Pricing service rejected the booking calculation.");
+ 431: }
+ 432: const pricing = await pricingResponse.json();
+ 433: const guestResult = await client.query(
+ 434: `INSERT INTO guests (full_name, email, phone)
+ 435: VALUES ($1, LOWER($2), $3)
+ 436: RETURNING id`,
+ 437: [
+ 438: input.guest.fullName,
+ 439: input.guest.email,
+ 440: input.guest.phone
+ 441: ]
+ 442: );
+ 443: const guestId = guestResult.rows[0].id;
+ 444: const holdId = randomUUID();
+ 445: await client.query(
+ 446: `INSERT INTO inventory_holds (
+ 447: id, room_type_id, guest_id,
+ 448: check_in, check_out, quantity,
+ 449: status, expires_at, idempotency_key
+ 450: )
+ 451: VALUES (
+ 452: $1, $2, $3, $4, $5, $6,
+ 453: 'active', NOW() + INTERVAL '15 minutes', $7
+ 454: )`,
+ 455: [
+ 456: holdId, room.id, guestId,
+ 457: input.checkIn, input.checkOut,
+ 458: input.rooms, idempotencyKey
+ 459: ]
+ 460: );
+ 461: const bookingReference =
+ 462: "TS-" + randomBytes(5).toString("hex").toUpperCase();
+ 463: const reservationResult = await client.query(
+ 464: `INSERT INTO reservations (
+ 465: booking_reference, guest_id,
+ 466: property_id, room_type_id,
+ 467: check_in, check_out,
+ 468: guests_count, rooms_count,
+ 469: currency, subtotal, taxes,
+ 470: total_amount, status,
+ 471: hold_id, idempotency_key
+ 472: )
+ 473: VALUES (
+ 474: $1, $2, $3, $4, $5, $6,
+ 475: $7, $8, $9, $10, $11,
+ 476: $12, 'pending', $13, $14
+ 477: )
+ 478: RETURNING *`,
+ 479: [
+ 480: bookingReference,
+ 481: guestId,
+ 482: room.property_id,
+ 483: room.id,
+ 484: input.checkIn,
+ 485: input.checkOut,
+ 486: input.guests,
+ 487: input.rooms,
+ 488: room.currency,
+ 489: pricing.taxable_amount,
+ 490: pricing.taxes,
+ 491: pricing.total_amount,
+ 492: holdId,
+ 493: idempotencyKey
+ 494: ]
+ 495: );
+ 496: const reservation = reservationResult.rows[0];
+ 497: await client.query(
+ 498: `INSERT INTO payment_transactions (
+ 499: reservation_id, provider,
+ 500: amount, currency, status,
+ 501: idempotency_key, provider_payload
+ 502: )
+ 503: VALUES ($1, 'sandbox', $2, $3, 'pending', $4, $5::jsonb)`,
+ 504: [
+ 505: reservation.id,
+ 506: pricing.total_amount,
+ 507: room.currency,
+ 508: `payment-${idempotencyKey}`,
+ 509: JSON.stringify({
+ 510: mode: "sandbox",
+ 511: message: "No real payment was collected."
+ 512: })
+ 513: ]
+ 514: );
+ 515: await client.query(
+ 516: `INSERT INTO notifications (
+ 517: guest_id, channel, recipient, subject, body, status
+ 518: )
+ 519: VALUES (
+ 520: $1, 'email', $2, $3, $4, 'pending'
+ 521: )`.replace("guest_id", "user_id"),
+ 522: [
+ 523: null,
+ 524: input.guest.email,
+ 525: "TripSphere booking created",
+ 526: `Booking ${bookingReference} is pending sandbox payment.`
+ 527: ]
+ 528: );
+ 529: await client.query(
+ 530: `INSERT INTO audit_logs (
+ 531: entity_type, entity_id, action,
+ 532: metadata, request_id
+ 533: )
+ 534: VALUES (
+ 535: 'reservation', $1, 'reservation_created',
+ 536: $2::jsonb, $3
+ 537: )`,
+ 538: [
+ 539: reservation.id,
+ 540: JSON.stringify({
+ 541: bookingReference,
+ 542: rooms: input.rooms,
+ 543: nights,
+ 544: paymentMode: "sandbox"
+ 545: }),
+ 546: req.requestId
+ 547: ]
+ 548: );
+ 549: await client.query("COMMIT");
+ 550: res.status(201).json({
+ 551: data: {
+ 552: id: reservation.id,
+ 553: bookingReference,
+ 554: status: "pending",
+ 555: paymentStatus: "pending",
+ 556: propertyName: null,
+ 557: roomName: room.name,
+ 558: checkIn: input.checkIn,
+ 559: checkOut: input.checkOut,
+ 560: guests: input.guests,
+ 561: rooms: input.rooms,
+ 562: currency: room.currency,
+ 563: pricing: {
+ 564: baseAmount: pricing.base_amount,
+ 565: taxes: pricing.taxes,
+ 566: totalAmount: pricing.total_amount
+ 567: },
+ 568: holdExpiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString()
+ 569: },
+ 570: requestId: req.requestId
+ 571: });
+ 572: } catch (error) {
+ 573: await client.query("ROLLBACK").catch(() => {});
+ 574: next(error);
+ 575: } finally {
+ 576: client.release();
+ 577: }
+ 578: });
+ 579: app.post("/api/v1/reservations/:id/sandbox-payment", async (req, res, next) => {
+ 580: const client = await pool.connect();
+ 581: try {
+ 582: await client.query("BEGIN");
+ 583: const reservationResult = await client.query(
+ 584: `SELECT *
+ 585: FROM reservations
+ 586: WHERE id = $1
+ 587: FOR UPDATE`,
+ 588: [req.params.id]
+ 589: );
+ 590: if (!reservationResult.rowCount) {
+ 591: await client.query("ROLLBACK");
+ 592: return apiError(
+ 593: res, 404, "RESERVATION_NOT_FOUND",
+ 594: "Reservation not found.", req.requestId
+ 595: );
+ 596: }
+ 597: const reservation = reservationResult.rows[0];
+ 598: if (reservation.status === "confirmed") {
+ 599: await client.query("COMMIT");
+ 600: return res.json({
+ 601: data: {
+ 602: bookingReference: reservation.booking_reference,
+ 603: status: "confirmed",
+ 604: paymentStatus: "captured",
+ 605: sandbox: true,
+ 606: replay: true
+ 607: },
+ 608: requestId: req.requestId
+ 609: });
+ 610: }
+ 611: if (reservation.status !== "pending") {
+ 612: await client.query("ROLLBACK");
+ 613: return apiError(
+ 614: res, 409, "RESERVATION_NOT_PAYABLE",
+ 615: "This reservation cannot be paid.", req.requestId
+ 616: );
+ 617: }
+ 618: const paymentResult = await client.query(
+ 619: `UPDATE payment_transactions
+ 620: SET status = 'captured',
+ 621: provider_reference = COALESCE(
+ 622: provider_reference,
+ 623: 'SANDBOX-' || $2
+ 624: ),
+ 625: updated_at = NOW(),
+ 626: provider_payload = provider_payload ||
+ 627: '{"sandbox":true,"realPayment":false}'::jsonb
+ 628: WHERE reservation_id = $1
+ 629: AND status IN ('pending','authorized')
+ 630: RETURNING id`,
+ 631: [reservation.id, reservation.booking_reference]
+ 632: );
+ 633: if (!paymentResult.rowCount) {
+ 634: await client.query("ROLLBACK");
+ 635: return apiError(
+ 636: res, 409, "PAYMENT_NOT_AVAILABLE",
+ 637: "No payable sandbox transaction exists.", req.requestId
+ 638: );
+ 639: }
+ 640: const holdResult = await client.query(
+ 641: `UPDATE inventory_holds
+ 642: SET status = 'converted'
+ 643: WHERE id = $1
+ 644: AND status = 'active'
+ 645: AND expires_at > NOW()
+ 646: RETURNING id`,
+ 647: [reservation.hold_id]
+ 648: );
+ 649: if (!holdResult.rowCount) {
+ 650: await client.query(
+ 651: `UPDATE payment_transactions
+ 652: SET status = 'failed', updated_at = NOW()
+ 653: WHERE reservation_id = $1`,
+ 654: [reservation.id]
+ 655: );
+ 656: await client.query(
+ 657: `UPDATE reservations
+ 658: SET status = 'failed', updated_at = NOW()
+ 659: WHERE id = $1`,
+ 660: [reservation.id]
+ 661: );
+ 662: await client.query("COMMIT");
+ 663: return apiError(
+ 664: res, 409, "HOLD_EXPIRED",
+ 665: "The room hold expired. Please create a new reservation.",
+ 666: req.requestId
+ 667: );
+ 668: }
+ 669: await client.query(
+ 670: `UPDATE reservations
+ 671: SET status = 'confirmed', updated_at = NOW()
+ 672: WHERE id = $1`,
+ 673: [reservation.id]
+ 674: );
+ 675: await client.query(
+ 676: `INSERT INTO audit_logs (
+ 677: entity_type, entity_id, action,
+ 678: metadata, request_id
+ 679: )
+ 680: VALUES (
+ 681: 'reservation', $1, 'sandbox_payment_captured',
+ 682: '{"sandbox":true,"realPayment":false}'::jsonb, $2
+ 683: )`,
+ 684: [reservation.id, req.requestId]
+ 685: );
+ 686: await client.query("COMMIT");
+ 687: res.json({
+ 688: data: {
+ 689: bookingReference: reservation.booking_reference,
+ 690: status: "confirmed",
+ 691: paymentStatus: "captured",
+ 692: sandbox: true,
+ 693: message: "Sandbox payment simulated. No real money was charged."
+ 694: },
+ 695: requestId: req.requestId
+ 696: });
+ 697: } catch (error) {
+ 698: await client.query("ROLLBACK").catch(() => {});
+ 699: next(error);
+ 700: } finally {
+ 701: client.release();
+ 702: }
+ 703: });
+ 704: const lookupSchema = z.object({
+ 705: email: z.string().trim().email().max(255),
+ 706: bookingReference: z.string().trim().min(5).max(30)
+ 707: });
+ 708: app.post("/api/v1/reservations/lookup", async (req, res, next) => {
+ 709: try {
+ 710: const parsed = lookupSchema.safeParse(req.body);
+ 711: if (!parsed.success) {
+ 712: return apiError(
+ 713: res, 400, "VALIDATION_ERROR",
+ 714: "A valid email and booking reference are required.",
+ 715: req.requestId
+ 716: );
+ 717: }
+ 718: const result = await pool.query(
+ 719: `SELECT
+ 720: r.booking_reference,
+ 721: r.status,
+ 722: r.check_in,
+ 723: r.check_out,
+ 724: r.guests_count,
+ 725: r.rooms_count,
+ 726: r.currency,
+ 727: r.subtotal,
+ 728: r.taxes,
+ 729: r.total_amount,
+ 730: r.created_at,
+ 731: p.name AS property_name,
+ 732: p.city,
+ 733: rt.name AS room_name,
+ 734: g.full_name,
+ 735: g.email,
+ 736: pt.status AS payment_status
+ 737: FROM reservations r
+ 738: JOIN guests g ON g.id = r.guest_id
+ 739: JOIN properties p ON p.id = r.property_id
+ 740: JOIN room_types rt ON rt.id = r.room_type_id
+ 741: LEFT JOIN payment_transactions pt
+ 742: ON pt.reservation_id = r.id
+ 743: WHERE LOWER(g.email) = LOWER($1)
+ 744: AND UPPER(r.booking_reference) = UPPER($2)`,
+ 745: [parsed.data.email, parsed.data.bookingReference]
+ 746: );
+ 747: if (!result.rowCount) {
+ 748: return apiError(
+ 749: res, 404, "BOOKING_NOT_FOUND",
+ 750: "No booking matched the supplied email and reference.",
+ 751: req.requestId
+ 752: );
+ 753: }
+ 754: res.json({
+ 755: data: result.rows[0],
+ 756: requestId: req.requestId
+ 757: });
+ 758: } catch (error) {
+ 759: next(error);
+ 760: }
+ 761: });
+ 762: app.use("/api/v1", authRouter);
+ 763: app.use("/api/v1", bookingRouter);
+ 764: app.use("/api/v1", lifecycleRouter);
+ 765: app.use("/api/v1", integrationRouter);
+ 766: app.use((req, res) => {
+ 767: apiError(
+ 768: res, 404, "NOT_FOUND",
+ 769: "The requested resource was not found.",
+ 770: req.requestId
+ 771: );
+ 772: });
+ 773: app.use((error, req, res, next) => {
+ 774: console.error("API error:", {
+ 775: requestId: req.requestId,
+ 776: message: error.message
+ 777: });
+ 778: res.status(500).json({
+ 779: error: {
+ 780: code: "INTERNAL_SERVER_ERROR",
+ 781: message: "An unexpected server error occurred."
+ 782: },
+ 783: requestId: req.requestId
+ 784: });
+ 785: });
+ 786: const server = app.listen(PORT, "0.0.0.0", () => {
+ 787: console.log(`TripSphere API listening on port ${PORT}`);
+ 788: });
+ 789: async function shutdown(signal) {
+ 790: console.log(`${signal} received. Shutting down.`);
+ 791: server.close(async () => {
+ 792: await pool.end();
+ 793: process.exit(0);
+ 794: });
+ 795: setTimeout(() => process.exit(1), 10000).unref();
+ 796: }
+ 797: process.on("SIGTERM", () => shutdown("SIGTERM"));
+ 798: process.on("SIGINT", () => shutdown("SIGINT"));
+
+========== APPLICATION CONFIGURATION ==========
+FILE: README.md
+   1: # TripSphere - Travel Booking Platform
+   2:
+   3: TripSphere is Orion LMS Project 11, a travel booking platform.
+   4:
+   5: ## Technology Stack
+   6: - Frontend: Next.js, React, TypeScript
+   7: - Backend: Node.js, Express
+   8: - Database: PostgreSQL
+   9: - Pricing Service: Python, FastAPI
+  10: - Cache and Jobs: Redis
+  11: - Deployment: Docker Compose
+  12:
+  13: ## Application Modules
+  14: 1. Destination search and property discovery
+  15: 2. Property details and room selection
+  16: 3. Date and guest selection
+  17: 4. Reservation checkout
+  18: 5. Sandbox payment workflow
+  19: 6. Guest reservation lookup
+  20: 7. Property manager interface
+  21:
+  22: ## Architecture
+  23: Browser -> Next.js Frontend -> Express REST API
+  24: Express REST API -> PostgreSQL
+  25: Express REST API -> FastAPI Pricing Service
+  26: Redis is available for caching and background jobs.
+  27:
+  28: ## Repository Structure
+  29: ```text
+  30: TripSphere/
+  31: |-- backend/
+  32: |   |-- db/
+  33: |   |-- src/
+  34: |   |-- tests/
+  35: |-- frontend/
+  36: |   |-- app/
+  37: |   |-- components/
+  38: |   |-- lib/
+  39: |   |-- tests/
+  40: |-- pricing-service/
+  41: |   |-- app/
+  42: |   |-- tests/
+  43: |-- docs/
+  44: |-- backups/
+  45: |-- compose.yaml
+  46: |-- .env.example
+  47: |-- README.md
+  48: ```
+  49:
+  50: ## Local Development
+  51:
+  52: ### Frontend
+  53: ```powershell
+  54: Set-Location frontend
+  55: npm install
+  56: npm run dev
+  57: ```
+  58:
+  59: ### Backend
+  60: ```powershell
+  61: Set-Location backend
+  62: npm install
+  63: npm start
+  64: ```
+  65: Backend requires its environment variables and database dependencies.
+  66:
+  67: ### Pricing Service
+  68: ```powershell
+  69: Set-Location pricing-service
+  70: py -3.12 -m venv .venv
+  71: .\.venv\Scripts\Activate.ps1
+  72: pip install -r requirements.txt
+  73: uvicorn app.main:app --host 0.0.0.0 --port 8000
+  74: ```
+  75:
+  76: ## Frontend Validation
+  77: ```powershell
+  78: Set-Location frontend
+  79: node --test tests/assessment01.test.mjs
+  80: npm run lint
+  81: npm run build
+  82: ```
+  83:
+  84: ## Backend Syntax Validation
+  85: ```powershell
+  86: Set-Location ..
+  87: node --check backend/src/server.js
+  88: node --check backend/src/db.js
+  89: ```
+  90:
+  91: ## Python Syntax Validation
+  92: ```powershell
+  93: py -3.12 -m compileall -q pricing-service/app pricing-service/tests
+  94: ```
+  95:
+  96: ## Docker Deployment
+  97: Docker Compose configuration is provided in compose.yaml.
+  98: Configure environment variables before deployment.
+  99: ```powershell
+ 100: docker compose config
+ 101: docker compose up --build -d
+ 102: docker compose ps
+ 103: ```
+ 104:
+ 105: ## Current Validation Evidence
+ 106: - Frontend assessment tests: 6 passed.
+ 107: - Frontend production build: passed.
+ 108: - Backend JavaScript syntax checks: passed.
+ 109: - Python syntax compilation: passed.
+ 110: - ESLint: zero errors and two image optimization warnings.
+ 111:
+ 112: Backend API runtime, database integration, pricing service runtime,
+ 113: end-to-end booking and deployment require separate verification.
+ 114:
+ 115: ## Payment Disclaimer
+ 116: The current payment workflow uses sandbox payment functionality.
+ 117: It is not a live payment gateway integration.
+ 118:
+ 119: ## Security
+ 120: - Never commit .env files or credentials.
+ 121: - Use .env.example as the configuration template.
+ 122: - Keep production secrets outside source control.
+ 123: - Verify authentication and authorization for management operations.
+ 124:
+ 125: ## Project Status
+ 126: Assessment 01 implementation and validation are in progress.
+ 127: A successful frontend build alone does not prove full deployment readiness.
+backend\db\migrate.js:13: process.exit(1);
+backend\db\migrate.js:59: console.log(`SKIP  ${file} — already applied.`);
+backend\db\migrate.js:95: process.exitCode = 1;
+backend\db\migrate.js:100: // The connection may already have been lost.
+backend\src\server.js:4: import helmet from "helmet";
+backend\src\server.js:18: app.use(helmet());
+backend\src\server.js:57: app.get("/health", async (req, res) => {
+backend\src\server.js:61: status: "healthy",
+backend\src\server.js:68: status: "unhealthy",
+backend\src\server.js:79: "/health",
+backend\src\server.js:793: process.exit(0);
+backend\src\server.js:795: setTimeout(() => process.exit(1), 10000).unref();
+backend\src\server.js:797: process.on("SIGTERM", () => shutdown("SIGTERM"));
+backend\src\server.js:798: process.on("SIGINT", () => shutdown("SIGINT"));
+backend\src\routes\auth.js:268: function loginRateLimit(req, res, next) {
+backend\src\routes\auth.js:400: return responseError(res, req, 409, "EMAIL_ALREADY_REGISTERED",
+backend\src\routes\auth.js:401: "An account with this email already exists.");
+backend\src\routes\auth.js:411: router.post("/auth/login", loginRateLimit, async (req, res, next) => {
+backend\src\routes\booking.js:104: "Idempotency key was already used for a different hold request.");
+backend\src\routes\booking.js:157: if (e.code === "23505") return error(res, req, 409, "IDEMPOTENCY_CONFLICT", "Idempotency key already used.");
+backend\src\routes\integrations.js:114: "The provider event ID was already used with a different payload.");
+backend\src\routes\integrations.js:188: alreadyProcessed: true,
+backend\src\routes\lifecycle.js:105: alreadyCancelled: true
+backend\tests\api.test.js:6: test("API health endpoint returns a response", async () => {
+backend\tests\api.test.js:7: const response = await fetch(`${BASE}/health`);
+pricing-service\app\main.py:96: @app.get("/health")
+pricing-service\app\main.py:97: def health():
+pricing-service\app\main.py:98: return {"status": "healthy", "service": "tripsphere-pricing"}
+pricing-service\tests\test_pricing.py:21: def test_health():
+pricing-service\tests\test_pricing.py:22: response = client.get("/health")
+pricing-service\tests\test_pricing.py:24: assert response.json()["status"] == "healthy"
+search-service\app\main.py:327: @app.get("/health")
+search-service\app\main.py:328: def health():
+search-service\app\main.py:329: return {"status": "healthy", "service": "tripsphere-search"}
+search-service\app\main.py:332: @app.get("/ready")
+search-service\app\main.py:333: def readiness():
+search-service\app\main.py:340: return {"status": "ready", "database": "reachable"}
+search-service\app\main.py:345: detail="Search service is not ready.",
+search-service\tests\test_search.py:65: def test_health():
+search-service\tests\test_search.py:66: response = client.get("/health")
+search-service\tests\test_search.py:68: assert response.json()["status"] == "healthy"
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\backend_src_server.js
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\compose.yaml
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\docs_ASSESSMENT-01-TRAVEL-FRONTEND.md
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\frontend_app_account_page.tsx
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\frontend_app_checkout_page.tsx
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\frontend_app_properties_[id]_page.tsx
+OPERATIONAL FILE: backups\pre-booking-20261212-182813\frontend_lib_api.ts
+No .github/workflows directory found.
+Production compose file: NOT FOUND
+Staging compose file: NOT FOUND
+Reverse proxy config: NOT FOUND
+TLS certificate automation: NOT FOUND
+Monitoring configuration: NOT FOUND
+Backup scripts: NOT FOUND
+Deployment documentation: NOT FOUND
+
+BRANCH: assessment/14-travel-production-deployment
+HEAD: c95fb0f0895b54e97609d7b86304ee657947672e
+UNCOMMITTED STATUS ENTRIES: 1

@@ -1,0 +1,23 @@
+TripSphere Assessment 14 - Non-root Image Verification
+Date: 2026-12-13 03:46:47 +05:30
+Branch: assessment/14-travel-production-deployment
+
+tripsphere-a14-backend:latest
+Image ID: sha256:db5b0e09e430e66f671c341ccd19ff70e3d214830929b005d81565e6086f88b5
+Runtime user: node
+
+tripsphere-a14-pricing-service:latest
+Image ID: sha256:0ad85938ba063d3924bcce8e06286732f2efd9b32e1e5fcd784efc3cedd04ae6
+Runtime user: appuser
+
+tripsphere-a14-search-service:latest
+Image ID: sha256:26ea20b0631e36fa4ae79c3bb246518adb2d37d32047273cb92d2c91a7201ec3
+Runtime user: appuser
+
+tripsphere-a14-frontend:latest
+Image ID: sha256:59ae68ab8258c3a0026b2f67b8732dcc5a68ba5d6d21ca51d694d35c6ad8a25f
+Runtime user: node
+
+All four application images have explicit non-root runtime users.
+Image metadata verification only; runtime behavior still requires service testing.
+No production deployment was performed.

@@ -1,0 +1,51 @@
+[PASS] Container tripsphere-backend - State=running
+[PASS] Container tripsphere-frontend - State=running
+[PASS] Container tripsphere-pricing - State=running
+[PASS] Container tripsphere-search - State=running
+[PASS] Container tripsphere-postgres - State=running
+[PASS] Container tripsphere-redis - State=running
+[PASS] Backend HTTP - HTTP 200
+[PASS] Pricing HTTP - HTTP 200
+[PASS] Search HTTP - HTTP 200
+[PASS] Frontend HTTP - HTTP 200
+[PASS] PostgreSQL readiness - pg_isready
+[PASS] Redis readiness - PONG
+[PASS] tripsphere-backend Docker health - healthy
+[PASS] tripsphere-frontend Docker health - healthy
+[PASS] tripsphere-pricing Docker health - healthy
+[PASS] tripsphere-search Docker health - healthy
+[PASS] tripsphere-postgres Docker health - healthy
+[PASS] tripsphere-redis Docker health - healthy
+DOCKER RESOURCE SNAPSHOT
+NAME                  CPU %     MEM USAGE / LIMIT     MEM %
+tripsphere-backend    0.02%     54.45MiB / 3.653GiB   1.46%
+tripsphere-frontend   0.00%     46.39MiB / 3.653GiB   1.24%
+tripsphere-search     0.76%     42.63MiB / 3.653GiB   1.14%
+tripsphere-pricing    0.26%     38.72MiB / 3.653GiB   1.04%
+tripsphere-postgres   0.00%     50.16MiB / 3.653GiB   1.34%
+tripsphere-redis      0.94%     13.93MiB / 3.653GiB   0.37%
+[PASS] tripsphere-backend logs - Recent logs retrieved; inspect manually for application errors.
+[PASS] tripsphere-pricing logs - Recent logs retrieved; inspect manually for application errors.
+[PASS] tripsphere-search logs - Recent logs retrieved; inspect manually for application errors.
+[PASS] Git tracked diff integrity - git diff --check
+[PASS] Backup restore evidence - True
+[PASS] Image security evidence - True
+[PASS] Container smoke-test evidence - True
+[PASS] Deployment readiness evidence - True
+
+BRANCH: assessment/14-travel-production-deployment
+FINAL CHECK FAILURES: 0
+
+IMPORTANT OUTSTANDING PRODUCTION REQUIREMENTS:
+- Actual cloud/VPS hosting has not been performed.
+- Public DNS and real domain HTTPS have not been verified.
+- No external monitoring or alerting platform is configured.
+- No offsite backup storage has been configured.
+- Backend image was not independently smoke-tested in an isolated runtime.
+- Docker health metadata is reported separately from HTTP/service checks.
+
+No commit, push, pull request or merge performed.
+No existing database or persistent volume was deleted.
+
+GIT STATUS:
+ M .gitignore  M backend/Dockerfile  M frontend/Dockerfile  M pricing-service/Dockerfile  M search-service/Dockerfile ?? .env.production.example ?? backend/.dockerignore ?? compose.production.yaml ?? deployment/ ?? docs/ASSESSMENT-14-TRAVEL-PRODUCTION-DEPLOYMENT.md ?? evidence/assessment-14/ ?? pricing-service/.dockerignore ?? scripts/ ?? search-service/.dockerignore

@@ -13,4 +13,6 @@ COPY tests ./tests
 
 EXPOSE 8002
 
+RUN groupadd --system appuser && useradd --system --gid appuser --create-home appuser
+USER appuser
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
