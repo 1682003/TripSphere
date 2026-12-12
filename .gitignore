@@ -20,3 +20,13 @@ venv/
 !.env.sample
 playwright-report/
 test-results/
+
+# Keep the safe production template; ignore real deployment secrets
+!.env.production.example
+.env.production
+.env.staging
+*.pem
+*.key
+*.p12
+*.pfx
+backups/production/

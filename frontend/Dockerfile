@@ -1,4 +1,4 @@
-﻿FROM node:24-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
@@ -23,5 +23,6 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 EXPOSE 3000
+USER node
 CMD ["node", "server.js"]
 

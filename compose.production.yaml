@@ -1,0 +1,71 @@
+services:
+  postgres:
+    ports: !reset []
+    restart: always
+
+  redis:
+    ports: !reset []
+    restart: always
+
+  backend:
+    ports: !reset []
+    restart: always
+    environment:
+      NODE_ENV: production
+      CORS_ORIGIN: https://${TRIPSPHERE_DOMAIN}
+    security_opt:
+      - no-new-privileges:true
+
+  pricing-service:
+    ports: !reset []
+    restart: always
+    security_opt:
+      - no-new-privileges:true
+
+  search-service:
+    ports: !reset []
+    restart: always
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    ports: !reset []
+    restart: always
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: https://${TRIPSPHERE_DOMAIN}
+        NEXT_PUBLIC_PRICING_URL: ""
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: https://${TRIPSPHERE_DOMAIN}
+      NEXT_PUBLIC_PRICING_URL: ""
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: tripsphere-caddy
+    restart: always
+    environment:
+      TRIPSPHERE_DOMAIN: ${TRIPSPHERE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deployment/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tripsphere_caddy_data:/data
+      - tripsphere_caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  tripsphere_caddy_data:
+  tripsphere_caddy_config:

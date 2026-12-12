@@ -1,0 +1,22 @@
+TRIPSPHERE ASSESSMENT 14 — BACKEND AND BACKUP RESTORE VALIDATION
+Timestamp: 2026-12-13T03:51:05.3593317+05:30
+Backend health: PASS
+Database health: PASS (based on backend health response)
+Backend logs: Retrieved
+PostgreSQL backup: E:\TripSphere-A14\evidence\assessment-14\backup-verification\tripsphere-a14-20261213-035056.dump
+Backup bytes: 165302
+pg_restore archive listing: PASS
+Isolated PostgreSQL restore: PASS
+Existing application database: Not modified by restore drill
+Existing persistent volumes: Not removed
+
+RESULTS
+[PASS] Backend and PostgreSQL containers running.
+[PASS] Backend health endpoint responded.
+[PASS] Backend reports database connectivity.
+[PASS] Backend logs retrieved.
+[PASS] Backup created: E:\TripSphere-A14\evidence\assessment-14\backup-verification\tripsphere-a14-20261213-035056.dump
+[INFO] Backup size: 165302 bytes
+[PASS] PostgreSQL backup archive is readable.
+[PASS] Backup restored into isolated PostgreSQL.
+[INFO] Restored public tables: 16
