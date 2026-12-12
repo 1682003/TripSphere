@@ -102,15 +102,54 @@ jobs:
           node --input-type=module -e "import pg from 'pg'; import { readFile } from 'node:fs/promises'; const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL }); try { await pool.query((await readFile('db/init.sql', 'utf8')).replace(/^\uFEFF/, '')); console.log('CI schema bootstrap completed.'); } finally { await pool.end(); }"
           npm run db:migrate
 
+      - name: Setup Python for backend integration tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pricing-service/requirements.txt
+
+      - name: Install pricing service dependencies for backend integration
+        working-directory: pricing-service
+        run: python -m pip install -r requirements.txt
       - name: Start backend and run API tests
         working-directory: backend
         shell: bash
         run: |
           set -euo pipefail
 
+          export PYTHONPATH="$GITHUB_WORKSPACE/pricing-service${PYTHONPATH:+:$PYTHONPATH}"
+
+          nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 18002 > /tmp/tripsphere-pricing.log 2>&1 &
+          PRICING_PID=$!
+          SERVER_PID=""
+
+          cleanup() {
+            if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" 2>/dev/null || true; fi
+            kill "$PRICING_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          PRICING_READY=0
+          for i in {1..40}; do
+            if curl --fail --silent http://127.0.0.1:18002/health > /tmp/tripsphere-pricing-health.json; then
+              PRICING_READY=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$PRICING_READY" -ne 1 ]; then
+            echo "Pricing service did not become healthy."
+            cat /tmp/tripsphere-pricing.log
+            exit 1
+          fi
+
+          echo "Pricing service health:"
+          cat /tmp/tripsphere-pricing-health.json
+
           nohup npm start > /tmp/tripsphere-backend.log 2>&1 &
           SERVER_PID=$!
-          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
 
           READY=0
           for i in {1..40}; do
@@ -124,11 +163,20 @@ jobs:
           if [ "$READY" -ne 1 ]; then
             echo "Backend did not become healthy."
             cat /tmp/tripsphere-backend.log
+            cat /tmp/tripsphere-pricing.log
             exit 1
           fi
 
+          echo "Backend health:"
           cat /tmp/tripsphere-health.json
-          npm test
+
+          if ! npm test; then
+            echo "Backend log:"
+            tail -n 100 /tmp/tripsphere-backend.log || true
+            echo "Pricing log:"
+            tail -n 100 /tmp/tripsphere-pricing.log || true
+            exit 1
+          fi
 
   frontend-build:
     name: Frontend install and production build
