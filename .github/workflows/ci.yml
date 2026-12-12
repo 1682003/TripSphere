@@ -1,0 +1,254 @@
+name: TripSphere CI
+
+on:
+  push:
+    branches:
+      - main
+      - "assessment/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tripsphere-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend migrations and API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tripsphere
+          POSTGRES_PASSWORD: tripsphere_ci_password
+          POSTGRES_DB: tripsphere_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tripsphere -d tripsphere_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+
+    env:
+      DATABASE_URL: postgres://tripsphere:tripsphere_ci_password@127.0.0.1:5432/tripsphere_ci
+      DATABASE_SSL: "false"
+      NODE_ENV: test
+      PORT: "14011"
+      TRIPSPHERE_TEST_DB_PORT: "5432"
+      TEST_API_URL: http://127.0.0.1:14011
+      JWT_ACCESS_SECRET: tripsphere-ci-only-jwt-secret-not-for-production-2026
+      PAYMENT_WEBHOOK_SECRET: tripsphere-ci-only-payment-webhook-secret-2026
+      CORS_ORIGIN: http://localhost:13311
+      PRICING_SERVICE_URL: http://127.0.0.1:18002
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Create temporary CI environment file
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf '%s\n' "DATABASE_URL=$DATABASE_URL"
+            printf '%s\n' "DATABASE_SSL=$DATABASE_SSL"
+            printf '%s\n' "NODE_ENV=$NODE_ENV"
+            printf '%s\n' "PORT=$PORT"
+            printf '%s\n' "JWT_ACCESS_SECRET=$JWT_ACCESS_SECRET"
+            printf '%s\n' "PAYMENT_WEBHOOK_SECRET=$PAYMENT_WEBHOOK_SECRET"
+            printf '%s\n' "CORS_ORIGIN=$CORS_ORIGIN"
+            printf '%s\n' "PRICING_SERVICE_URL=$PRICING_SERVICE_URL"
+          } > .env
+          chmod 600 .env
+          test -s .env
+          echo "Temporary CI environment file created; values are not printed."
+
+      - name: Wait for PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in {1..30}; do
+            if pg_isready -h 127.0.0.1 -p 5432 -U tripsphere -d tripsphere_ci; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "PostgreSQL did not become ready."
+          exit 1
+
+      - name: Apply database migrations
+        working-directory: backend
+        run: npm run db:migrate
+
+      - name: Start backend and run API tests
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          nohup npm start > /tmp/tripsphere-backend.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          READY=0
+          for i in {1..40}; do
+            if curl --fail --silent http://127.0.0.1:14011/health > /tmp/tripsphere-health.json; then
+              READY=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "Backend did not become healthy."
+            cat /tmp/tripsphere-backend.log
+            exit 1
+          fi
+
+          cat /tmp/tripsphere-health.json
+          npm test
+
+  frontend-build:
+    name: Frontend install and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          CI: "true"
+          NEXT_PUBLIC_API_URL: http://localhost:14011
+          NEXT_PUBLIC_PRICING_URL: http://localhost:18002
+        run: npm run build
+
+  pricing-service-tests:
+    name: Pricing service tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pricing-service/requirements.txt
+
+      - name: Install pricing dependencies
+        working-directory: pricing-service
+        run: python -m pip install -r requirements.txt
+
+      - name: Run pricing tests
+        working-directory: pricing-service
+        run: python -m pytest -q tests
+
+  search-service-tests:
+    name: Search service tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: search-service/requirements.txt
+
+      - name: Install search dependencies
+        working-directory: search-service
+        run: python -m pip install -r requirements.txt
+
+      - name: Run search tests
+        working-directory: search-service
+        run: python -m pytest -q tests
+
+  docker-build:
+    name: Build all application Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs:
+      - backend-tests
+      - frontend-build
+      - pricing-service-tests
+      - search-service-tests
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          tags: tripsphere-backend:ci
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          tags: tripsphere-frontend:ci
+
+      - name: Build pricing image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./pricing-service
+          file: ./pricing-service/Dockerfile
+          push: false
+          tags: tripsphere-pricing:ci
+
+      - name: Build search image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./search-service
+          file: ./search-service/Dockerfile
+          push: false
+          tags: tripsphere-search:ci

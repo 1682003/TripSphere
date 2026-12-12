@@ -1,0 +1,41 @@
+ASSESSMENT 11 — CI/CD IMPLEMENTATION
+====================================
+
+Date: 2026-12-13 02:28:23
+Branch: assessment/11-travel-cicd
+HEAD at implementation: c95fb0f0895b54e97609d7b86304ee657947672e
+
+Workflow:
+.github/workflows/ci.yml
+
+Jobs:
+- Backend PostgreSQL migrations and API tests
+- Frontend production build
+- Pricing-service pytest
+- Search-service pytest
+- Four Docker image builds
+
+CI-specific corrections:
+- Creates the root .env file required by the existing backend npm test script.
+- Uses disposable CI-only JWT and payment webhook signing values.
+- Provisions PostgreSQL 16.
+- Applies migrations before backend tests.
+- Starts the backend API and waits for /health before HTTP tests.
+- Builds Docker images without publishing them.
+
+Local static validation:
+- Workflow required-pattern checks: PASS
+- Docker context/file checks: PASS
+- Package script checks: PASS
+- Migration inventory: 4
+- Git diff --check: PASS
+
+GitHub Actions execution:
+NOT YET VERIFIED
+
+Commit/push:
+NOT PERFORMED BY THIS SCRIPT
+
+Important:
+A11 is not complete until the workflow is pushed, executed on GitHub,
+and every required job result has been reviewed.
