@@ -1,0 +1,50 @@
+﻿[
+    {
+        "Service":  "postgres",
+        "Exists":  true,
+        "Running":  true,
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped",
+        "Image":  "postgres:16-alpine"
+    },
+    {
+        "Service":  "redis",
+        "Exists":  true,
+        "Running":  true,
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped",
+        "Image":  "redis:7-alpine"
+    },
+    {
+        "Service":  "backend",
+        "Exists":  true,
+        "Running":  true,
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped",
+        "Image":  "tripsphere-backend"
+    },
+    {
+        "Service":  "pricing-service",
+        "Exists":  true,
+        "Running":  true,
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped",
+        "Image":  "tripsphere-pricing-service"
+    },
+    {
+        "Service":  "frontend",
+        "Exists":  true,
+        "Running":  true,
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped",
+        "Image":  "tripsphere-frontend"
+    },
+    {
+        "Service":  "search-service",
+        "Exists":  true,
+        "Running":  true,
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped",
+        "Image":  "tripsphere-search-service"
+    }
+]

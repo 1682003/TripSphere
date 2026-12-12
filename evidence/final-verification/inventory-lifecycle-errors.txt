@@ -1,0 +1,2 @@
+psql:/tmp/tripsphere-inventory-regression.sql:132: NOTICE:  PASS: Hold creation decrements and release restores inventory.
+psql:/tmp/tripsphere-inventory-regression.sql:132: NOTICE:  PASS: Confirmed reservation cancellation restores inventory.

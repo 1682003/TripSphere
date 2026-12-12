@@ -1,0 +1,26 @@
+﻿[
+    {
+        "Service":  "Backend API",
+        "URL":  "http://127.0.0.1:14011/health",
+        "StatusCode":  200,
+        "Passed":  true
+    },
+    {
+        "Service":  "Frontend",
+        "URL":  "http://127.0.0.1:13311",
+        "StatusCode":  200,
+        "Passed":  true
+    },
+    {
+        "Service":  "Pricing Service",
+        "URL":  "http://127.0.0.1:18002/health",
+        "StatusCode":  200,
+        "Passed":  true
+    },
+    {
+        "Service":  "Search Service",
+        "URL":  "http://127.0.0.1:18003/health",
+        "StatusCode":  200,
+        "Passed":  true
+    }
+]

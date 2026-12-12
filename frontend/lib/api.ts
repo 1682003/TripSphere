@@ -1,5 +1,7 @@
-﻿export type Property = {
+import { getAccessToken, setAccessToken } from "./session";
+export type Property = {
   id: string;
+  is_active?: boolean;
   name?: string;
   title?: string;
   description?: string;
@@ -87,11 +89,14 @@ async function apiRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
+  const token = getAccessToken();
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       Accept: "application/json",
       ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     cache: "no-store",
@@ -243,3 +248,113 @@ export function propertyImage(property: Property) {
   );
 }
 
+
+export type AuthUser = {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  createdAt?: string;
+};
+
+type AuthResponse = {
+  data: {
+    user: AuthUser;
+    accessToken: string;
+    tokenType: string;
+    expiresIn: number;
+    csrfToken: string;
+  };
+};
+
+function csrfCookieValue() {
+  if (typeof document === "undefined") return "";
+  const entry = document.cookie.split(";")
+    .map(value => value.trim())
+    .find(value => value.startsWith("ts_csrf="));
+  return entry ? decodeURIComponent(entry.slice("ts_csrf=".length)) : "";
+}
+
+let refreshPromise: Promise<AuthUser | null> | null = null;
+
+export async function registerAccount(input: {
+  fullName: string;
+  email: string;
+  password: string;
+}): Promise<AuthUser> {
+  const result = await apiRequest<AuthResponse>("/api/v1/auth/register", {
+    method: "POST",
+    body: JSON.stringify(input)
+  });
+  setAccessToken(result.data.accessToken);
+  return result.data.user;
+}
+
+export async function loginAccount(input: {
+  email: string;
+  password: string;
+}): Promise<AuthUser> {
+  const result = await apiRequest<AuthResponse>("/api/v1/auth/login", {
+    method: "POST",
+    body: JSON.stringify(input)
+  });
+  setAccessToken(result.data.accessToken);
+  return result.data.user;
+}
+
+export async function refreshAccount(): Promise<AuthUser | null> {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    const csrfToken = csrfCookieValue();
+    if (!csrfToken) {
+      setAccessToken(null);
+      return null;
+    }
+
+    try {
+      const result = await apiRequest<AuthResponse>("/api/v1/auth/refresh", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({})
+      });
+      setAccessToken(result.data.accessToken);
+      return result.data.user;
+    } catch {
+      setAccessToken(null);
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
+export async function getCurrentAccount(): Promise<AuthUser> {
+  const result = await apiRequest<ApiResult<{ user: AuthUser }>>(
+    "/api/v1/auth/me"
+  );
+  return result.data.user;
+}
+
+export async function logoutAccount() {
+  const csrfToken = csrfCookieValue();
+
+  try {
+    await apiRequest("/api/v1/auth/logout", {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrfToken },
+      body: JSON.stringify({})
+    });
+  } finally {
+    setAccessToken(null);
+  }
+}
+
+export async function getManagerProperties(): Promise<Property[]> {
+  const result = await apiRequest<{ data?: Property[] }>(
+    "/api/v1/manager/properties"
+  );
+  return Array.isArray(result.data) ? result.data : [];
+}

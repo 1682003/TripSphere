@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
@@ -11,19 +11,51 @@ test("Guest reservation, idempotency, sandbox payment and lookup", async () => {
   const properties = await propertyResponse.json();
   assert.ok(properties.data.length > 0);
 
-  const property = properties.data[0];
-  const room = property.rooms?.[0];
+  let selectedStay = null;
 
-  assert.ok(room, "Seed property should have a room");
+  for (const candidateProperty of properties.data) {
+    for (const candidateRoom of candidateProperty.rooms || []) {
+      for (let offset = 30; offset <= 180; offset++) {
+        const checkInDate = new Date();
+        checkInDate.setUTCDate(checkInDate.getUTCDate() + offset);
 
-  const checkInDate = new Date();
-  checkInDate.setUTCDate(checkInDate.getUTCDate() + 30);
+        const checkOutDate = new Date(checkInDate);
+        checkOutDate.setUTCDate(checkOutDate.getUTCDate() + 2);
 
-  const checkOutDate = new Date(checkInDate);
-  checkOutDate.setUTCDate(checkOutDate.getUTCDate() + 2);
+        const checkIn = checkInDate.toISOString().slice(0, 10);
+        const checkOut = checkOutDate.toISOString().slice(0, 10);
 
-  const checkIn = checkInDate.toISOString().slice(0, 10);
-  const checkOut = checkOutDate.toISOString().slice(0, 10);
+        const availabilityResponse = await fetch(
+          `${BASE}/api/v1/availability?roomTypeId=${encodeURIComponent(candidateRoom.id)}&checkIn=${checkIn}&checkOut=${checkOut}&rooms=1`
+        );
+
+        if (!availabilityResponse.ok) continue;
+
+        const availability = await availabilityResponse.json();
+
+        if (Number(availability.data?.availableRooms) >= 1) {
+          selectedStay = {
+            property: candidateProperty,
+            room: candidateRoom,
+            checkIn,
+            checkOut
+          };
+          break;
+        }
+      }
+
+      if (selectedStay) break;
+    }
+
+    if (selectedStay) break;
+  }
+
+  assert.ok(
+    selectedStay,
+    "Reservation test requires at least one available room for a two-night stay."
+  );
+
+  const { property, room, checkIn, checkOut } = selectedStay;
 
   const email = `test-${randomUUID()}@example.test`;
   const key = randomUUID();

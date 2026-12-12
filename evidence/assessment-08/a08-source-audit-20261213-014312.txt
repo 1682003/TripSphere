@@ -1,0 +1,996 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261213014312
+Username: LAPTOP-69B38PO1\hp
+RunAs User: LAPTOP-69B38PO1\hp
+Configuration Name:
+Machine: LAPTOP-69B38PO1 (Microsoft Windows NT 10.0.22621.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 2864
+PSVersion: 5.1.22621.4249
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.4249
+BuildVersion: 10.0.22621.4249
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+===== 1. GIT STATUS — PRESERVE ALL EXISTING WORK =====
+
+
+===== 2. BACKEND FILE INVENTORY =====
+
+FullName                                                                     Length
+--------                                                                     ------
+E:\TripSphere\backend\src\db.js                                                 531
+E:\TripSphere\backend\src\inventory.js                                         1481
+E:\TripSphere\backend\src\server.js                                           18650
+E:\TripSphere\backend\src\server.js.before-route-fix                          18552
+E:\TripSphere\backend\src\server.js.before-route-repair                       18552
+E:\TripSphere\backend\src\routes\auth.js                                      16992
+E:\TripSphere\backend\src\routes\auth.js.a04-final-backup-20261213-005546     16992
+E:\TripSphere\backend\src\routes\auth.js.before-a04-closeout-20261213-005238  16992
+E:\TripSphere\backend\src\routes\booking.js                                    6492
+E:\TripSphere\backend\src\routes\lifecycle.js                                 11381
+
+
+
+===== 3. EXISTING INTEGRATION IMPLEMENTATION =====
+
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 8
+Line       :   scrypt as scryptCallback
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 14
+Line       : const scrypt = promisify(scryptCallback);
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 22
+Line       :   email: z.string().trim().email().max(255),
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 27
+Line       :   email: z.string().trim().email().max(255),
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 111
+Line       :   const signature = createHmac("sha256", secret())
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 115
+Line       :   return `${unsigned}.${signature}`;
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 124
+Line       :   const [headerPart, payloadPart, signaturePart] = parts;
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 142
+Line       :   if (!safeEqual(signaturePart, expected)) return null;
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 161
+Line       :     email: user.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 210
+Line       :   const item = header.split(";").map(value => value.trim())
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 266
+Line       : const attempts = new Map();
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 269
+Line       :   const key = `${req.ip || "unknown"}:${String(req.body?.email || "").toLowerCase()}`;
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 307
+Line       :       `SELECT id, full_name, email, role, is_active, created_at
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 324
+Line       :       email: user.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 358
+Line       :       "Provide a name, valid email and password of at least 12 characters.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 364
+Line       :     const email = parsed.data.email.toLowerCase();
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 370
+Line       :       `INSERT INTO users (full_name, email, password_hash, role)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 372
+Line       :        RETURNING id, full_name, email, role, created_at`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 373
+Line       :       [parsed.data.fullName, email, passwordHash]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 400
+Line       :       return responseError(res, req, 409, "EMAIL_ALREADY_REGISTERED",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 401
+Line       :         "An account with this email already exists.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 416
+Line       :       "Provide a valid email and password.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 423
+Line       :       `SELECT id, full_name, email, password_hash, role, is_active, created_at
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 425
+Line       :        WHERE LOWER(email) = LOWER($1)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 427
+Line       :       [parsed.data.email]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 437
+Line       :         "Email or password is incorrect.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 440
+Line       :     attempts.delete(`${req.ip || "unknown"}:${parsed.data.email.toLowerCase()}`);
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 489
+Line       :               u.id, u.full_name, u.email, u.role, u.is_active, u.created_at
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 508
+Line       :       email: row.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\auth.js
+LineNumber : 633
+Line       :         `SELECT id, full_name, email, role, is_active, created_at
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 1
+Line       : import { getNightlyAvailability } from "../inventory.js";
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 75
+Line       : router.post("/inventory-holds", async (req, res, next) => {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 77
+Line       : if (!v.success) return error(res, req, 400, "VALIDATION_ERROR", "Invalid inventory hold details.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 79
+Line       : const key = String(req.get("Idempotency-Key") || req.body.idempotencyKey || "").trim();
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 81
+Line       : return error(res, req, 400, "IDEMPOTENCY_KEY_REQUIRED", "Provide an idempotency key of 8 to 200 characters.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 89
+Line       : [`tripsphere-hold-idempotency:${key}`]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 93
+Line       : FROM inventory_holds WHERE idempotency_key=$1`, [key]);
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 103
+Line       : return error(res, req, 409, "IDEMPOTENCY_CONFLICT",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 104
+Line       : "Idempotency key was already used for a different hold request.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 127
+Line       : `UPDATE inventory_holds
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 145
+Line       : `INSERT INTO inventory_holds(room_type_id,guest_id,check_in,check_out,quantity,status,expires_at,idempotency_key)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 147
+Line       : RETURNING id,room_type_id,guest_id,check_in,check_out,quantity,status,expires_at,idempotency_key`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 151
+Line       : VALUES('inventory_hold',$1,'inventory_hold_created',$2::jsonb,$3)`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\booking.js
+LineNumber : 157
+Line       : if (e.code === "23505") return error(res, req, 409, "IDEMPOTENCY_CONFLICT", "Idempotency key already used.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 9
+Line       :   email: z.string().trim().email().max(255)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 22
+Line       : async function findOwnedReservation(queryable, id, bookingReference, email, lock = false) {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 27
+Line       :             r.hold_id, g.full_name AS guest_name, g.email AS guest_email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 30
+Line       :             pay.id AS payment_id, pay.amount AS payment_amount,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 31
+Line       :             pay.currency AS payment_currency, pay.status AS payment_status,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 32
+Line       :             pay.provider AS payment_provider
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 38
+Line       :        SELECT * FROM payment_transactions
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 44
+Line       :        AND LOWER(g.email) = LOWER($3)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 46
+Line       :     [id, bookingReference, email]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 72
+Line       :       "A valid booking reference and guest email are required.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 89
+Line       :       parsed.data.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 119
+Line       :     if (booking.payment_status === "captured") {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 146
+Line       :         `UPDATE inventory_holds
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 162
+Line       :           paymentStatus: booking.payment_status || "none"
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 177
+Line       :           booking.payment_status === "captured"
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 195
+Line       :       "A valid booking reference and guest email are required.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 212
+Line       :       parsed.data.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 228
+Line       :     if (!booking.payment_id || booking.payment_status !== "captured") {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 230
+Line       :       return fail(res, req, 409, "CAPTURED_PAYMENT_NOT_FOUND",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 231
+Line       :         "No captured payment is available for refund.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 235
+Line       :       `SELECT id, amount, status, provider_reference
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 237
+Line       :        WHERE payment_id = $1
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 240
+Line       :       [booking.payment_id]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 270
+Line       :       Number(booking.payment_amount) * refundPercent / 100
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 289
+Line       :        (payment_id, amount, status, provider_reference, reason)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 291
+Line       :        RETURNING id, payment_id, amount, status, provider_reference, created_at`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 293
+Line       :         booking.payment_id,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 295
+Line       :         `sandbox-refund-${booking.payment_id}`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 300
+Line       :     if (Number(amount) >= Number(booking.payment_amount)) {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 302
+Line       :         `UPDATE payment_transactions
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 305
+Line       :         [booking.payment_id]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 332
+Line       :         realPaymentProviderUsed: false
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 350
+Line       :       "Provide bookingReference and guest email to retrieve an itinerary.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 363
+Line       :       parsed.data.email
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 392
+Line       :           email: booking.guest_email
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 400
+Line       :         payment: booking.payment_id ? {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 401
+Line       :           provider: booking.payment_provider,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 402
+Line       :           status: booking.payment_status,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\routes\lifecycle.js
+LineNumber : 403
+Line       :           currency: booking.payment_currency
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 2
+Line       :  * Daily inventory ledger.
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 3
+Line       :  * The database migration maintains room_inventory transactionally
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 14
+Line       :     throw new Error("Invalid inventory availability range.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 17
+Line       :   // Refresh creates missing future dates and reconciles the ledger.
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 19
+Line       :     `SELECT tripsphere_refresh_room_inventory($1, $2::date, $3::date)`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 25
+Line       :        inventory_date AS stay_date,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 28
+Line       :      FROM room_inventory
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 30
+Line       :        AND inventory_date >= $2::date
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 31
+Line       :        AND inventory_date < $3::date
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 32
+Line       :      ORDER BY inventory_date`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 42
+Line       :     throw new Error("Daily inventory ledger is incomplete for the requested stay.");
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 45
+Line       :   const nights = result.rows.map((row) => ({
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\inventory.js
+LineNumber : 53
+Line       :     availableRooms: Math.min(...nights.map((row) => row.available))
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 1
+Line       : import { getNightlyAvailability } from "./inventory.js";
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 84
+Line       : "/api/v1/inventory-holds",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 86
+Line       : "/api/v1/reservations/:id/sandbox-payment",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 261
+Line       : email: z.string().trim().email().max(255),
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 278
+Line       : const idempotencyKey =
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 279
+Line       : String(req.headers["idempotency-key"] || req.body.idempotencyKey || "")
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 281
+Line       : if (idempotencyKey.length < 8 || idempotencyKey.length > 200) {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 283
+Line       : res, 400, "IDEMPOTENCY_KEY_REQUIRED",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 284
+Line       : "Provide an idempotency key between 8 and 200 characters.",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 322
+Line       : WHERE r.idempotency_key = $1`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 323
+Line       : [idempotencyKey]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 343
+Line       : WHERE idempotency_key = $1`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 344
+Line       : [idempotencyKey]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 385
+Line       : `UPDATE inventory_holds
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 428
+Line       : `INSERT INTO guests (full_name, email, phone)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 433
+Line       : input.guest.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 440
+Line       : `INSERT INTO inventory_holds (
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 443
+Line       : status, expires_at, idempotency_key
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 452
+Line       : input.rooms, idempotencyKey
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 465
+Line       : hold_id, idempotency_key
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 487
+Line       : idempotencyKey
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 492
+Line       : `INSERT INTO payment_transactions (
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 493
+Line       : reservation_id, provider,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 495
+Line       : idempotency_key, provider_payload
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 502
+Line       : `payment-${idempotencyKey}`,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 505
+Line       : message: "No real payment was collected."
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 510
+Line       : `INSERT INTO notifications (
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 514
+Line       : $1, 'email', $2, $3, $4, 'pending'
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 518
+Line       : input.guest.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 520
+Line       : `Booking ${bookingReference} is pending sandbox payment.`
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 538
+Line       : paymentMode: "sandbox"
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 549
+Line       : paymentStatus: "pending",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 573
+Line       : app.post("/api/v1/reservations/:id/sandbox-payment", async (req, res, next) => {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 598
+Line       : paymentStatus: "captured",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 612
+Line       : const paymentResult = await client.query(
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 613
+Line       : `UPDATE payment_transactions
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 615
+Line       : provider_reference = COALESCE(
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 616
+Line       : provider_reference,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 620
+Line       : provider_payload = provider_payload ||
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 621
+Line       : '{"sandbox":true,"realPayment":false}'::jsonb
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 627
+Line       : if (!paymentResult.rowCount) {
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 630
+Line       : res, 409, "PAYMENT_NOT_AVAILABLE",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 635
+Line       : `UPDATE inventory_holds
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 645
+Line       : `UPDATE payment_transactions
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 675
+Line       : 'reservation', $1, 'sandbox_payment_captured',
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 676
+Line       : '{"sandbox":true,"realPayment":false}'::jsonb, $2
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 685
+Line       : paymentStatus: "captured",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 687
+Line       : message: "Sandbox payment simulated. No real money was charged."
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 699
+Line       : email: z.string().trim().email().max(255),
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 708
+Line       : "A valid email and booking reference are required.",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 729
+Line       : g.email,
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 730
+Line       : pt.status AS payment_status
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 735
+Line       : LEFT JOIN payment_transactions pt
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 737
+Line       : WHERE LOWER(g.email) = LOWER($1)
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 739
+Line       : [parsed.data.email, parsed.data.bookingReference]
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+Path       : E:\TripSphere\backend\src\server.js
+LineNumber : 744
+Line       : "No booking matched the supplied email and reference.",
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+
+
+
+
+===== 4. EXISTING ROUTES =====
+
+
+===== 5. SERVER ROUTE REGISTRATION =====
+
+===== 6. DATABASE TABLES AND RELEVANT COLUMNS =====
+
+
+===== 7. BACKEND PACKAGE CONFIGURATION =====
+Scripts:
+Name                                        Length
+----                                        ------
+auth.js                                      16992
+auth.js.a04-final-backup-20261213-005546     16992
+auth.js.before-a04-closeout-20261213-005238  16992
+booking.js                                    6492
+lifecycle.js                                 11381
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+start            : node src/server.js
+dev              : node --watch src/server.js
+test             : node --env-file=../.env --import=./tests/setup-host-db.js --test --test-concurrency=1
+db:migrate       : node db/migrate.js
+db:migrate:check : node --check db/migrate.js
+
+
+
+
+Dependencies:
+
+
+cors      : 2.8.5
+express   : 5.1.0
+helmet    : 8.1.0
+pg        : 8.16.3
+pino-http : 10.5.0
+zod       : 4.1.12
+
+
+
+
+===== 8. ENVIRONMENT VARIABLE NAMES ONLY — NO VALUES =====
+BACKEND_PORT
+DATABASE_URL
+FRONTEND_PORT
+JWT_ACCESS_SECRET
+POSTGRES_DB
+POSTGRES_PASSWORD
+POSTGRES_USER
+PRICING_PORT
+REDIS_URL
+
+===== 9. COMPOSE SERVICES =====
+
+
+===== 10. EXISTING BACKEND TEST STRUCTURE =====
+
+
+===== 11. EXISTING PAYMENT AND NOTIFICATION TEST REFERENCES =====
+
+===== 12. A08 DOCUMENTATION STATUS =====
+
+===== 13. RECENT MIGRATIONS =====
+
+===== 14. CURRENT SERVICE HEALTH =====
+Name                                                    Length
+----                                                    ------
+api.test.js                                               1192
+consistency.test.js                                       6585
+lifecycle.test.js                                         1358
+reservations.test.js                                      4905
+security.test.js                                          7272
+security.test.js.a04-final-backup-20261213-005546         7002
+security.test.js.a04-final-verification-20261213-005843   7002
+security.test.js.before-a04-closeout-20261213-005238      7002
+setup-host-db.js                                           459
+0001_baseline.sql                                         2290
+0002_auth_refresh_tokens.sql                               785
+0003_daily_room_inventory.sql                             4770
+
+
+
+
+URL     : http://127.0.0.1:14011/health
+Status  : RESPONDING
+Details : {"status":"healthy","service":"tripsphere-booking-api","database":"connected","timestamp":"2026-12-12T20:13:13.391Z"}
+
+
+
+
+
+URL     : http://127.0.0.1:18002/health
+Status  : RESPONDING
+Details : {"status":"healthy","service":"tripsphere-pricing"}
+
+
+
+
+
+URL     : http://127.0.0.1:18003/health
+Status  : RESPONDING
+Details : {"status":"healthy","service":"tripsphere-search"}
+
+
+
+
+===== AUDIT FILE =====
+E:\TripSphere\evidence\assessment-08\a08-source-audit-20261213-014312.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261213014313
+**********************

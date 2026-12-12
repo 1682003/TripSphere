@@ -1,0 +1,30 @@
+﻿[
+    {
+        "File":  "backend\\Dockerfile",
+        "Exists":  true,
+        "HasNonRootUser":  false,
+        "HasHealthcheck":  false,
+        "HasMultiStage":  false
+    },
+    {
+        "File":  "frontend\\Dockerfile",
+        "Exists":  true,
+        "HasNonRootUser":  false,
+        "HasHealthcheck":  false,
+        "HasMultiStage":  true
+    },
+    {
+        "File":  "pricing-service\\Dockerfile",
+        "Exists":  true,
+        "HasNonRootUser":  false,
+        "HasHealthcheck":  false,
+        "HasMultiStage":  false
+    },
+    {
+        "File":  "search-service\\Dockerfile",
+        "Exists":  true,
+        "HasNonRootUser":  false,
+        "HasHealthcheck":  false,
+        "HasMultiStage":  false
+    }
+]

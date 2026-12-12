@@ -1,0 +1,31 @@
+E:\TripSphere\backend\src\server.js:144: ON r.property_id = p.id AND r.is_active = TRUE
+E:\TripSphere\backend\src\server.js:210: ON r.property_id = p.id AND r.is_active = TRUE
+E:\TripSphere\backend\src\server.js:239: JOIN properties p ON p.id = r.property_id
+E:\TripSphere\backend\src\server.js:242: AND ($1::uuid IS NULL OR r.property_id = $1)
+E:\TripSphere\backend\src\server.js:320: JOIN properties p ON p.id = r.property_id
+E:\TripSphere\backend\src\server.js:356: r.id, r.property_id, r.name,
+E:\TripSphere\backend\src\server.js:360: JOIN properties p ON p.id = r.property_id
+E:\TripSphere\backend\src\server.js:362: AND r.property_id = $2
+E:\TripSphere\backend\src\server.js:455: property_id, room_type_id,
+E:\TripSphere\backend\src\server.js:471: room.property_id,
+E:\TripSphere\backend\src\server.js:510: )`.replace("guest_id", "user_id"),
+E:\TripSphere\backend\src\server.js:728: JOIN properties p ON p.id = r.property_id
+E:\TripSphere\backend\src\routes\auth.js:180: (user_id, token_hash, expires_at, user_agent, ip_address)
+E:\TripSphere\backend\src\routes\auth.js:321: req.user = {
+E:\TripSphere\backend\src\routes\auth.js:337: if (!req.user) {
+E:\TripSphere\backend\src\routes\auth.js:342: if (!allowedRoles.includes(req.user.role)) {
+E:\TripSphere\backend\src\routes\auth.js:488: `SELECT rt.id AS token_id, rt.user_id, rt.expires_at, rt.revoked_at,
+E:\TripSphere\backend\src\routes\auth.js:491: JOIN users u ON u.id = rt.user_id
+E:\TripSphere\backend\src\routes\auth.js:506: id: row.user_id,
+E:\TripSphere\backend\src\routes\auth.js:525: (user_id, token_hash, expires_at, user_agent, ip_address)
+E:\TripSphere\backend\src\routes\auth.js:594: data: { user: req.user },
+E:\TripSphere\backend\src\routes\auth.js:612: [req.user.role, req.user.id]
+E:\TripSphere\backend\src\routes\booking.js:30: `SELECT r.id, r.name, r.property_id, r.total_rooms, r.base_price, r.currency,
+E:\TripSphere\backend\src\routes\booking.js:33: JOIN properties p ON p.id = r.property_id
+E:\TripSphere\backend\src\routes\booking.js:46: propertyId: room.rows[0].property_id,
+E:\TripSphere\backend\src\routes\lifecycle.js:24: `SELECT r.id, r.booking_reference, r.property_id,
+E:\TripSphere\backend\src\routes\lifecycle.js:35: JOIN properties p ON p.id = r.property_id
+E:\TripSphere\backend\src\routes\lifecycle.js:57: AND (property_id = $1 OR property_id IS NULL)
+E:\TripSphere\backend\src\routes\lifecycle.js:58: ORDER BY (property_id = $1) DESC
+E:\TripSphere\backend\src\routes\lifecycle.js:120: const policy = await activePolicy(client, booking.property_id);
+E:\TripSphere\backend\src\routes\lifecycle.js:255: const policy = await activePolicy(client, booking.property_id);

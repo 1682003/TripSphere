@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .next/
 out/
 dist/
@@ -15,3 +15,8 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Assessment 10 — collaboration and test artifacts
+!.env.sample
+playwright-report/
+test-results/

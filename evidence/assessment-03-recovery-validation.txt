@@ -1,0 +1,42 @@
+TripSphere recovery validation — 2026-12-12T23:59:13.8875825+05:30
+OK .\compose.yaml
+OK .\backend\db\init.sql
+OK .\backend\db\migrate.js
+OK .\backend\db\migrations\0001_baseline.sql
+OK .\backend\package.json
+OK .\frontend\package.json
+Compose config exit: 0
+Services:
+redis
+postgres
+backend
+pricing-service
+frontend
+Compose up exit: 0
+PostgreSQL ready: True
+Backend ready: True
+Migration exit: 0
+Database schema check exit: 1
+Backend test exit: 0
+Frontend test exit: 0
+Health: HTTP 200
+Properties: HTTP 200
+API smoke-test failures: 0
+Application tables: 13
+Table count check exit: 0
+Table inventory exit: 0
+Constraint inventory exit: 0
+Index inventory exit: 0
+Migration history exit: 0
+Required tables present: 13 / 13
+Seed data query exit: 0
+Final backend test exit: 0
+{
+    "status":  "healthy",
+    "service":  "tripsphere-booking-api",
+    "database":  "connected",
+    "timestamp":  "2026-12-12T18:30:41.262Z"
+}
+Health endpoint: True
+Properties endpoint: True
+ASSESSMENT 03 AUTOMATED VERIFICATION: PASS

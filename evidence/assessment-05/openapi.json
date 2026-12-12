@@ -1,0 +1,508 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "TripSphere Pricing Service",
+                 "description":  "Reservation pricing, seasonal adjustments and cancellation fee calculations.",
+                 "version":  "1.1.0"
+             },
+    "paths":  {
+                  "/health":  {
+                                  "get":  {
+                                              "summary":  "Health",
+                                              "operationId":  "health_health_get",
+                                              "responses":  {
+                                                                "200":  {
+                                                                            "description":  "Successful Response",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        }
+                                                            }
+                                          }
+                              },
+                  "/":  {
+                            "get":  {
+                                        "summary":  "Root",
+                                        "operationId":  "root__get",
+                                        "responses":  {
+                                                          "200":  {
+                                                                      "description":  "Successful Response",
+                                                                      "content":  {
+                                                                                      "application/json":  {
+                                                                                                               "schema":  {
+
+                                                                                                                          }
+                                                                                                           }
+                                                                                  }
+                                                                  }
+                                                      }
+                                    }
+                        },
+                  "/api/v1/pricing/calculate":  {
+                                                    "post":  {
+                                                                 "summary":  "Calculate Price",
+                                                                 "operationId":  "calculate_price_api_v1_pricing_calculate_post",
+                                                                 "requestBody":  {
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+                                                                                                                                             "$ref":  "#/components/schemas/PricingRequest"
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 },
+                                                                                     "required":  true
+                                                                                 },
+                                                                 "responses":  {
+                                                                                   "200":  {
+                                                                                               "description":  "Successful Response",
+                                                                                               "content":  {
+                                                                                                               "application/json":  {
+                                                                                                                                        "schema":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/PricingResponse"
+                                                                                                                                                   }
+                                                                                                                                    }
+                                                                                                           }
+                                                                                           },
+                                                                                   "422":  {
+                                                                                               "description":  "Validation Error",
+                                                                                               "content":  {
+                                                                                                               "application/json":  {
+                                                                                                                                        "schema":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                   }
+                                                                                                                                    }
+                                                                                                           }
+                                                                                           }
+                                                                               }
+                                                             }
+                                                },
+                  "/api/v1/pricing/cancellation-fee":  {
+                                                           "post":  {
+                                                                        "summary":  "Calculate Cancellation Fee",
+                                                                        "operationId":  "calculate_cancellation_fee_api_v1_pricing_cancellation_fee_post",
+                                                                        "requestBody":  {
+                                                                                            "content":  {
+                                                                                                            "application/json":  {
+                                                                                                                                     "schema":  {
+                                                                                                                                                    "$ref":  "#/components/schemas/CancellationFeeRequest"
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                        },
+                                                                                            "required":  true
+                                                                                        },
+                                                                        "responses":  {
+                                                                                          "200":  {
+                                                                                                      "description":  "Successful Response",
+                                                                                                      "content":  {
+                                                                                                                      "application/json":  {
+                                                                                                                                               "schema":  {
+                                                                                                                                                              "$ref":  "#/components/schemas/CancellationFeeResponse"
+                                                                                                                                                          }
+                                                                                                                                           }
+                                                                                                                  }
+                                                                                                  },
+                                                                                          "422":  {
+                                                                                                      "description":  "Validation Error",
+                                                                                                      "content":  {
+                                                                                                                      "application/json":  {
+                                                                                                                                               "schema":  {
+                                                                                                                                                              "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                          }
+                                                                                                                                           }
+                                                                                                                  }
+                                                                                                  }
+                                                                                      }
+                                                                    }
+                                                       }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "CancellationFeeRequest":  {
+                                                                      "properties":  {
+                                                                                         "booking_amount":  {
+                                                                                                                "anyOf":  [
+                                                                                                                              {
+                                                                                                                                  "type":  "number",
+                                                                                                                                  "maximum":  1000000000.0,
+                                                                                                                                  "exclusiveMinimum":  0.0
+                                                                                                                              },
+                                                                                                                              {
+                                                                                                                                  "type":  "string"
+                                                                                                                              }
+                                                                                                                          ],
+                                                                                                                "title":  "Booking Amount"
+                                                                                                            },
+                                                                                         "fee_percent":  {
+                                                                                                             "anyOf":  [
+                                                                                                                           {
+                                                                                                                               "type":  "number",
+                                                                                                                               "maximum":  100.0,
+                                                                                                                               "minimum":  0.0
+                                                                                                                           },
+                                                                                                                           {
+                                                                                                                               "type":  "string"
+                                                                                                                           }
+                                                                                                                       ],
+                                                                                                             "title":  "Fee Percent",
+                                                                                                             "default":  "0"
+                                                                                                         },
+                                                                                         "fixed_fee":  {
+                                                                                                           "anyOf":  [
+                                                                                                                         {
+                                                                                                                             "type":  "number",
+                                                                                                                             "maximum":  100000000.0,
+                                                                                                                             "minimum":  0.0
+                                                                                                                         },
+                                                                                                                         {
+                                                                                                                             "type":  "string"
+                                                                                                                         }
+                                                                                                                     ],
+                                                                                                           "title":  "Fixed Fee",
+                                                                                                           "default":  "0"
+                                                                                                       },
+                                                                                         "currency":  {
+                                                                                                          "type":  "string",
+                                                                                                          "enum":  [
+                                                                                                                       "INR",
+                                                                                                                       "USD",
+                                                                                                                       "EUR"
+                                                                                                                   ],
+                                                                                                          "title":  "Currency",
+                                                                                                          "default":  "INR"
+                                                                                                      }
+                                                                                     },
+                                                                      "type":  "object",
+                                                                      "required":  [
+                                                                                       "booking_amount"
+                                                                                   ],
+                                                                      "title":  "CancellationFeeRequest"
+                                                                  },
+                                       "CancellationFeeResponse":  {
+                                                                       "properties":  {
+                                                                                          "currency":  {
+                                                                                                           "type":  "string",
+                                                                                                           "title":  "Currency"
+                                                                                                       },
+                                                                                          "booking_amount":  {
+                                                                                                                 "type":  "string",
+                                                                                                                 "title":  "Booking Amount"
+                                                                                                             },
+                                                                                          "percentage_fee":  {
+                                                                                                                 "type":  "string",
+                                                                                                                 "title":  "Percentage Fee"
+                                                                                                             },
+                                                                                          "fixed_fee":  {
+                                                                                                            "type":  "string",
+                                                                                                            "title":  "Fixed Fee"
+                                                                                                        },
+                                                                                          "total_cancellation_fee":  {
+                                                                                                                         "type":  "string",
+                                                                                                                         "title":  "Total Cancellation Fee"
+                                                                                                                     },
+                                                                                          "refund_amount":  {
+                                                                                                                "type":  "string",
+                                                                                                                "title":  "Refund Amount"
+                                                                                                            }
+                                                                                      },
+                                                                       "type":  "object",
+                                                                       "required":  [
+                                                                                        "currency",
+                                                                                        "booking_amount",
+                                                                                        "percentage_fee",
+                                                                                        "fixed_fee",
+                                                                                        "total_cancellation_fee",
+                                                                                        "refund_amount"
+                                                                                    ],
+                                                                       "title":  "CancellationFeeResponse"
+                                                                   },
+                                       "HTTPValidationError":  {
+                                                                   "properties":  {
+                                                                                      "detail":  {
+                                                                                                     "items":  {
+                                                                                                                   "$ref":  "#/components/schemas/ValidationError"
+                                                                                                               },
+                                                                                                     "type":  "array",
+                                                                                                     "title":  "Detail"
+                                                                                                 }
+                                                                                  },
+                                                                   "type":  "object",
+                                                                   "title":  "HTTPValidationError"
+                                                               },
+                                       "PricingRequest":  {
+                                                              "properties":  {
+                                                                                 "nightly_rate":  {
+                                                                                                      "anyOf":  [
+                                                                                                                    {
+                                                                                                                        "type":  "number",
+                                                                                                                        "maximum":  10000000.0,
+                                                                                                                        "exclusiveMinimum":  0.0
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "type":  "string"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                      "title":  "Nightly Rate"
+                                                                                                  },
+                                                                                 "nights":  {
+                                                                                                "type":  "integer",
+                                                                                                "maximum":  365.0,
+                                                                                                "minimum":  1.0,
+                                                                                                "title":  "Nights"
+                                                                                            },
+                                                                                 "rooms":  {
+                                                                                               "type":  "integer",
+                                                                                               "maximum":  20.0,
+                                                                                               "minimum":  1.0,
+                                                                                               "title":  "Rooms"
+                                                                                           },
+                                                                                 "guests":  {
+                                                                                                "type":  "integer",
+                                                                                                "maximum":  100.0,
+                                                                                                "minimum":  1.0,
+                                                                                                "title":  "Guests"
+                                                                                            },
+                                                                                 "currency":  {
+                                                                                                  "type":  "string",
+                                                                                                  "enum":  [
+                                                                                                               "INR",
+                                                                                                               "USD",
+                                                                                                               "EUR"
+                                                                                                           ],
+                                                                                                  "title":  "Currency",
+                                                                                                  "default":  "INR"
+                                                                                              },
+                                                                                 "discount_percent":  {
+                                                                                                          "anyOf":  [
+                                                                                                                        {
+                                                                                                                            "type":  "number",
+                                                                                                                            "maximum":  100.0,
+                                                                                                                            "minimum":  0.0
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "type":  "string"
+                                                                                                                        }
+                                                                                                                    ],
+                                                                                                          "title":  "Discount Percent",
+                                                                                                          "default":  "0"
+                                                                                                      },
+                                                                                 "tax_percent":  {
+                                                                                                     "anyOf":  [
+                                                                                                                   {
+                                                                                                                       "type":  "number",
+                                                                                                                       "maximum":  100.0,
+                                                                                                                       "minimum":  0.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "type":  "string"
+                                                                                                                   }
+                                                                                                               ],
+                                                                                                     "title":  "Tax Percent",
+                                                                                                     "default":  "12"
+                                                                                                 },
+                                                                                 "occupancy_surcharge_percent":  {
+                                                                                                                     "anyOf":  [
+                                                                                                                                   {
+                                                                                                                                       "type":  "number",
+                                                                                                                                       "maximum":  100.0,
+                                                                                                                                       "minimum":  0.0
+                                                                                                                                   },
+                                                                                                                                   {
+                                                                                                                                       "type":  "string"
+                                                                                                                                   }
+                                                                                                                               ],
+                                                                                                                     "title":  "Occupancy Surcharge Percent",
+                                                                                                                     "default":  "0"
+                                                                                                                 },
+                                                                                 "included_guests_per_room":  {
+                                                                                                                  "type":  "integer",
+                                                                                                                  "maximum":  10.0,
+                                                                                                                  "minimum":  1.0,
+                                                                                                                  "title":  "Included Guests Per Room",
+                                                                                                                  "default":  2
+                                                                                                              },
+                                                                                 "additional_guest_fee":  {
+                                                                                                              "anyOf":  [
+                                                                                                                            {
+                                                                                                                                "type":  "number",
+                                                                                                                                "maximum":  1000000.0,
+                                                                                                                                "minimum":  0.0
+                                                                                                                            },
+                                                                                                                            {
+                                                                                                                                "type":  "string"
+                                                                                                                            }
+                                                                                                                        ],
+                                                                                                              "title":  "Additional Guest Fee",
+                                                                                                              "default":  "0"
+                                                                                                          },
+                                                                                 "check_in":  {
+                                                                                                  "anyOf":  [
+                                                                                                                {
+                                                                                                                    "type":  "string",
+                                                                                                                    "format":  "date"
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "type":  "null"
+                                                                                                                }
+                                                                                                            ],
+                                                                                                  "title":  "Check In"
+                                                                                              },
+                                                                                 "seasonal_adjustments":  {
+                                                                                                              "items":  {
+                                                                                                                            "$ref":  "#/components/schemas/SeasonalAdjustment"
+                                                                                                                        },
+                                                                                                              "type":  "array",
+                                                                                                              "maxItems":  30,
+                                                                                                              "title":  "Seasonal Adjustments"
+                                                                                                          }
+                                                                             },
+                                                              "type":  "object",
+                                                              "required":  [
+                                                                               "nightly_rate",
+                                                                               "nights",
+                                                                               "rooms",
+                                                                               "guests"
+                                                                           ],
+                                                              "title":  "PricingRequest"
+                                                          },
+                                       "PricingResponse":  {
+                                                               "properties":  {
+                                                                                  "currency":  {
+                                                                                                   "type":  "string",
+                                                                                                   "title":  "Currency"
+                                                                                               },
+                                                                                  "nights":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "title":  "Nights"
+                                                                                             },
+                                                                                  "rooms":  {
+                                                                                                "type":  "integer",
+                                                                                                "title":  "Rooms"
+                                                                                            },
+                                                                                  "guests":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "title":  "Guests"
+                                                                                             },
+                                                                                  "base_amount":  {
+                                                                                                      "type":  "string",
+                                                                                                      "title":  "Base Amount"
+                                                                                                  },
+                                                                                  "seasonal_adjustment":  {
+                                                                                                              "type":  "string",
+                                                                                                              "title":  "Seasonal Adjustment"
+                                                                                                          },
+                                                                                  "occupancy_surcharge":  {
+                                                                                                              "type":  "string",
+                                                                                                              "title":  "Occupancy Surcharge"
+                                                                                                          },
+                                                                                  "additional_guest_charge":  {
+                                                                                                                  "type":  "string",
+                                                                                                                  "title":  "Additional Guest Charge"
+                                                                                                              },
+                                                                                  "discount_amount":  {
+                                                                                                          "type":  "string",
+                                                                                                          "title":  "Discount Amount"
+                                                                                                      },
+                                                                                  "taxable_amount":  {
+                                                                                                         "type":  "string",
+                                                                                                         "title":  "Taxable Amount"
+                                                                                                     },
+                                                                                  "taxes":  {
+                                                                                                "type":  "string",
+                                                                                                "title":  "Taxes"
+                                                                                            },
+                                                                                  "total_amount":  {
+                                                                                                       "type":  "string",
+                                                                                                       "title":  "Total Amount"
+                                                                                                   }
+                                                                              },
+                                                               "type":  "object",
+                                                               "required":  [
+                                                                                "currency",
+                                                                                "nights",
+                                                                                "rooms",
+                                                                                "guests",
+                                                                                "base_amount",
+                                                                                "seasonal_adjustment",
+                                                                                "occupancy_surcharge",
+                                                                                "additional_guest_charge",
+                                                                                "discount_amount",
+                                                                                "taxable_amount",
+                                                                                "taxes",
+                                                                                "total_amount"
+                                                                            ],
+                                                               "title":  "PricingResponse"
+                                                           },
+                                       "SeasonalAdjustment":  {
+                                                                  "properties":  {
+                                                                                     "start_date":  {
+                                                                                                        "type":  "string",
+                                                                                                        "format":  "date",
+                                                                                                        "title":  "Start Date"
+                                                                                                    },
+                                                                                     "end_date":  {
+                                                                                                      "type":  "string",
+                                                                                                      "format":  "date",
+                                                                                                      "title":  "End Date"
+                                                                                                  },
+                                                                                     "percent":  {
+                                                                                                     "anyOf":  [
+                                                                                                                   {
+                                                                                                                       "type":  "number",
+                                                                                                                       "maximum":  500.0,
+                                                                                                                       "minimum":  -90.0
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "type":  "string"
+                                                                                                                   }
+                                                                                                               ],
+                                                                                                     "title":  "Percent"
+                                                                                                 }
+                                                                                 },
+                                                                  "type":  "object",
+                                                                  "required":  [
+                                                                                   "start_date",
+                                                                                   "end_date",
+                                                                                   "percent"
+                                                                               ],
+                                                                  "title":  "SeasonalAdjustment"
+                                                              },
+                                       "ValidationError":  {
+                                                               "properties":  {
+                                                                                  "loc":  {
+                                                                                              "items":  {
+                                                                                                            "anyOf":  [
+                                                                                                                          {
+                                                                                                                              "type":  "string"
+                                                                                                                          },
+                                                                                                                          {
+                                                                                                                              "type":  "integer"
+                                                                                                                          }
+                                                                                                                      ]
+                                                                                                        },
+                                                                                              "type":  "array",
+                                                                                              "title":  "Location"
+                                                                                          },
+                                                                                  "msg":  {
+                                                                                              "type":  "string",
+                                                                                              "title":  "Message"
+                                                                                          },
+                                                                                  "type":  {
+                                                                                               "type":  "string",
+                                                                                               "title":  "Error Type"
+                                                                                           }
+                                                                              },
+                                                               "type":  "object",
+                                                               "required":  [
+                                                                                "loc",
+                                                                                "msg",
+                                                                                "type"
+                                                                            ],
+                                                               "title":  "ValidationError"
+                                                           }
+                                   }
+                   }
+}

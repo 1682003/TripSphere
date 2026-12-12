@@ -1,0 +1,30 @@
+E:\TripSphere\backend\src\routes\auth.js:6: createHmac,
+E:\TripSphere\backend\src\routes\auth.js:7: timingSafeEqual,
+E:\TripSphere\backend\src\routes\auth.js:36: const value = process.env.JWT_ACCESS_SECRET || "";
+E:\TripSphere\backend\src\routes\auth.js:39: throw new Error("JWT_ACCESS_SECRET must contain at least 32 bytes.");
+E:\TripSphere\backend\src\routes\auth.js:53: return timingSafeEqual(left, right);
+E:\TripSphere\backend\src\routes\auth.js:93: function signAccessToken(user) {
+E:\TripSphere\backend\src\routes\auth.js:98: typ: "JWT"
+E:\TripSphere\backend\src\routes\auth.js:99: })).toString("base64url");
+E:\TripSphere\backend\src\routes\auth.js:105: exp: now + ACCESS_TTL_SECONDS,
+E:\TripSphere\backend\src\routes\auth.js:108: })).toString("base64url");
+E:\TripSphere\backend\src\routes\auth.js:111: const signature = createHmac("sha256", secret())
+E:\TripSphere\backend\src\routes\auth.js:113: .digest("base64url");
+E:\TripSphere\backend\src\routes\auth.js:118: function verifyAccessToken(token) {
+E:\TripSphere\backend\src\routes\auth.js:130: header = JSON.parse(Buffer.from(headerPart, "base64url").toString("utf8"));
+E:\TripSphere\backend\src\routes\auth.js:131: payload = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8"));
+E:\TripSphere\backend\src\routes\auth.js:136: if (header.alg !== "HS256" || header.typ !== "JWT") return null;
+E:\TripSphere\backend\src\routes\auth.js:138: const expected = createHmac("sha256", secret())
+E:\TripSphere\backend\src\routes\auth.js:140: .digest("base64url");
+E:\TripSphere\backend\src\routes\auth.js:154: return randomBytes(48).toString("base64url");
+E:\TripSphere\backend\src\routes\auth.js:247: const csrfToken = randomBytes(32).toString("base64url");
+E:\TripSphere\backend\src\routes\auth.js:255: accessToken: signAccessToken(user),
+E:\TripSphere\backend\src\routes\auth.js:256: tokenType: "Bearer",
+E:\TripSphere\backend\src\routes\auth.js:257: expiresIn: ACCESS_TTL_SECONDS,
+E:\TripSphere\backend\src\routes\auth.js:259: refreshExpiresIn: REFRESH_TTL_DAYS * 86400
+E:\TripSphere\backend\src\routes\auth.js:291: const header = String(req.headers.authorization || "");
+E:\TripSphere\backend\src\routes\auth.js:292: const match = header.match(/^Bearer\s+(.+)$/i);
+E:\TripSphere\backend\src\routes\auth.js:296: "A valid bearer access token is required.");
+E:\TripSphere\backend\src\routes\auth.js:299: const claims = verifyAccessToken(match[1]);
+E:\TripSphere\backend\src\routes\auth.js:302: return responseError(res, req, 401, "INVALID_ACCESS_TOKEN",
+E:\TripSphere\backend\src\routes\auth.js:320: // Never trust a role supplied by the client or stale JWT claims.

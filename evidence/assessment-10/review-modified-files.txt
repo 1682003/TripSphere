@@ -1,0 +1,11 @@
+﻿.gitignore
+backend/Dockerfile
+backend/package.json
+backend/src/server.js
+backend/tests/reservations.test.js
+compose.yaml
+frontend/app/account/page.tsx
+frontend/app/manager/page.tsx
+frontend/lib/api.ts
+pricing-service/app/main.py
+pricing-service/tests/test_pricing.py
