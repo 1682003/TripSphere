@@ -1,0 +1,28 @@
+[PASS] Isolated container started: tripsphere-a15-incident-20261213-035623
+[PASS] Initial HTTP response: 200
+[PASS] Outage simulated and detected. Container state: exited
+[PASS] Service recovered. HTTP response: 200
+
+CONTAINER LOGS
+Γû▓ Next.js 16.5.1
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+Γ£ô Ready in 0ms
+Γ£ô Running next.config took 1.5ms
+Γû▓ Next.js 16.5.1
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+Γ£ô Ready in 0ms
+Γ£ô Running next.config took 1.8ms
+
+FINAL CONTAINER STATE: State=running RestartCount=0 Image=tripsphere-a14-frontend:latest
+[PASS] Recovery logs captured.
+
+TIMESTAMP: 2026-12-13T03:56:31.5682259+05:30
+INCIDENT CONTAINER: tripsphere-a15-incident-20261213-035623
+TEST PORT: 13331
+EXISTING TRIPSPHERE CONTAINERS: NOT STOPPED
+EXISTING DATABASE: NOT MODIFIED
+EXISTING DOCKER VOLUMES: NOT MODIFIED
+PUBLIC PRODUCTION DEPLOYMENT: NOT TESTED
+FINAL RESULT: PASS
