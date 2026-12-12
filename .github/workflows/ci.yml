@@ -98,7 +98,9 @@ jobs:
 
       - name: Apply database migrations
         working-directory: backend
-        run: npm run db:migrate
+        run: |
+          node --input-type=module -e "import pg from 'pg'; import { readFile } from 'node:fs/promises'; const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL }); try { await pool.query(await readFile('db/init.sql', 'utf8')); console.log('CI schema bootstrap completed.'); } finally { await pool.end(); }"
+          npm run db:migrate
 
       - name: Start backend and run API tests
         working-directory: backend
