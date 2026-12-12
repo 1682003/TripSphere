@@ -1,0 +1,11 @@
+﻿{
+  "name": "tripsphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Travel Search, Hotel Inventory and Reservation Platform",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "test:backend": "npm --prefix backend test"
+  }
+}

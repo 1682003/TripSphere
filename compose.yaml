@@ -1,0 +1,125 @@
+﻿services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tripsphere-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "55435:5432"
+    volumes:
+      - tripsphere_postgres_data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - tripsphere-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: tripsphere-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6382:6379"
+    volumes:
+      - tripsphere_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - tripsphere-network
+
+  backend:
+    build:
+      context: ./backend
+    container_name: tripsphere-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      REDIS_URL: ${REDIS_URL}
+      PRICING_SERVICE_URL: http://pricing-service:8001
+      CORS_ORIGIN: http://localhost:13311
+    ports:
+      - "14011:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - tripsphere-network
+
+  pricing-service:
+    build:
+      context: ./pricing-service
+    container_name: tripsphere-pricing
+    restart: unless-stopped
+    environment:
+      PORT: 8001
+    ports:
+      - "18002:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - tripsphere-network
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:14011
+        NEXT_PUBLIC_PRICING_URL: http://localhost:18002
+    container_name: tripsphere-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: http://localhost:14011
+      NEXT_PUBLIC_PRICING_URL: http://localhost:18002
+    ports:
+      - "13311:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+      pricing-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - tripsphere-network
+
+volumes:
+  tripsphere_postgres_data:
+  tripsphere_redis_data:
+
+networks:
+  tripsphere-network:
+    driver: bridge
+
+
