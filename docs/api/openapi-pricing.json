@@ -1,0 +1,204 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TripSphere Pricing API",
+    "version": "1.0.0",
+    "description": "Source-derived route inventory. Generic schemas are not verified field-level contracts."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18002"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "general"
+        ],
+        "summary": "GET /",
+        "operationId": "get__",
+        "description": "Source: pricing-service/app/main.py, line 101. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "pricing-service/app/main.py",
+        "x-source-line": 101
+      }
+    },
+    "/api/v1/pricing/calculate": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "POST /api/v1/pricing/calculate",
+        "operationId": "post__api_v1_pricing_calculate",
+        "description": "Source: pricing-service/app/main.py, line 111. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "pricing-service/app/main.py",
+        "x-source-line": 111,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pricing/cancellation-fee": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "POST /api/v1/pricing/cancellation-fee",
+        "operationId": "post__api_v1_pricing_cancellation_fee",
+        "description": "Source: pricing-service/app/main.py, line 170. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "pricing-service/app/main.py",
+        "x-source-line": 170,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "GET /health",
+        "operationId": "get__health",
+        "description": "Source: pricing-service/app/main.py, line 96. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "pricing-service/app/main.py",
+        "x-source-line": 96
+      }
+    }
+  }
+}
