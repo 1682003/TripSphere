@@ -1,0 +1,9 @@
+﻿{
+    "PasswordHashing":  true,
+    "JWTReferences":  false,
+    "RefreshTokenReferences":  true,
+    "LogoutReferences":  true,
+    "CSRFReferences":  true,
+    "RateLimitReferences":  true,
+    "CookieSecurityReferences":  true
+}

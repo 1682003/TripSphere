@@ -1,0 +1,9 @@
+﻿{
+    "Password hashing with scrypt":  true,
+    "JWT signing implementation":  false,
+    "Refresh token handling":  true,
+    "Logout handling":  true,
+    "Authentication middleware reference":  false,
+    "Manager route registration":  false,
+    "Admin route registration":  false
+}

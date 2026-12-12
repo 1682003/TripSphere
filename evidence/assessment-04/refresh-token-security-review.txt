@@ -1,0 +1,64 @@
+E:\TripSphere\backend\src\server.js:387: WHERE status = 'active' AND expires_at <= NOW()`
+E:\TripSphere\backend\src\server.js:438: status, expires_at, idempotency_key
+E:\TripSphere\backend\src\server.js:634: AND expires_at > NOW()
+E:\TripSphere\backend\src\routes\auth.js:32: refreshToken: z.string().min(40).max(200)
+E:\TripSphere\backend\src\routes\auth.js:153: function newRefreshToken() {
+E:\TripSphere\backend\src\routes\auth.js:175: const token = newRefreshToken();
+E:\TripSphere\backend\src\routes\auth.js:179: `INSERT INTO refresh_tokens
+E:\TripSphere\backend\src\routes\auth.js:180: (user_id, token_hash, expires_at, user_agent, ip_address)
+E:\TripSphere\backend\src\routes\auth.js:196: const CSRF_COOKIE = "ts_csrf";
+E:\TripSphere\backend\src\routes\auth.js:198: function cookieOptions(httpOnly) {
+E:\TripSphere\backend\src\routes\auth.js:200: httpOnly,
+E:\TripSphere\backend\src\routes\auth.js:201: secure: process.env.NODE_ENV === "production",
+E:\TripSphere\backend\src\routes\auth.js:202: sameSite: "lax",
+E:\TripSphere\backend\src\routes\auth.js:203: path: httpOnly ? "/api/v1/auth" : "/",
+E:\TripSphere\backend\src\routes\auth.js:215: function csrfValid(req) {
+E:\TripSphere\backend\src\routes\auth.js:216: const cookieToken = readCookie(req, CSRF_COOKIE);
+E:\TripSphere\backend\src\routes\auth.js:217: const headerToken = String(req.headers["x-csrf-token"] || "");
+E:\TripSphere\backend\src\routes\auth.js:221: function requireCsrf(req, res) {
+E:\TripSphere\backend\src\routes\auth.js:222: if (!csrfValid(req)) {
+E:\TripSphere\backend\src\routes\auth.js:224: res, req, 403, "CSRF_VALIDATION_FAILED",
+E:\TripSphere\backend\src\routes\auth.js:225: "A valid CSRF token is required for this session action."
+E:\TripSphere\backend\src\routes\auth.js:234: httpOnly: true,
+E:\TripSphere\backend\src\routes\auth.js:235: secure: process.env.NODE_ENV === "production",
+E:\TripSphere\backend\src\routes\auth.js:236: sameSite: "lax",
+E:\TripSphere\backend\src\routes\auth.js:239: res.clearCookie(CSRF_COOKIE, {
+E:\TripSphere\backend\src\routes\auth.js:240: secure: process.env.NODE_ENV === "production",
+E:\TripSphere\backend\src\routes\auth.js:241: sameSite: "lax",
+E:\TripSphere\backend\src\routes\auth.js:246: function authResponse(user, refreshToken, res) {
+E:\TripSphere\backend\src\routes\auth.js:247: const csrfToken = randomBytes(32).toString("base64url");
+E:\TripSphere\backend\src\routes\auth.js:249: res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(true));
+E:\TripSphere\backend\src\routes\auth.js:250: res.cookie(CSRF_COOKIE, csrfToken, cookieOptions(false));
+E:\TripSphere\backend\src\routes\auth.js:258: csrfToken,
+E:\TripSphere\backend\src\routes\auth.js:377: const refreshToken = await createRefreshSession(client, user, req);
+E:\TripSphere\backend\src\routes\auth.js:393: ...authResponse(user, refreshToken, res),
+E:\TripSphere\backend\src\routes\auth.js:444: const refreshToken = await createRefreshSession(client, user, req);
+E:\TripSphere\backend\src\routes\auth.js:456: ...authResponse(user, refreshToken, res),
+E:\TripSphere\backend\src\routes\auth.js:467: // REFRESH — one-time rotation. Previous refresh token is revoked.
+E:\TripSphere\backend\src\routes\auth.js:469: if (!requireCsrf(req, res)) return;
+E:\TripSphere\backend\src\routes\auth.js:471: const refreshToken = readCookie(req, REFRESH_COOKIE);
+E:\TripSphere\backend\src\routes\auth.js:472: const parsed = refreshSchema.safeParse({ refreshToken });
+E:\TripSphere\backend\src\routes\auth.js:483: const oldHash = hashToken(parsed.data.refreshToken);
+E:\TripSphere\backend\src\routes\auth.js:488: `SELECT rt.id AS token_id, rt.user_id, rt.expires_at, rt.revoked_at,
+E:\TripSphere\backend\src\routes\auth.js:490: FROM refresh_tokens rt
+E:\TripSphere\backend\src\routes\auth.js:492: WHERE rt.token_hash = $1
+E:\TripSphere\backend\src\routes\auth.js:499: if (!row || row.revoked_at || new Date(row.expires_at) <= new Date() || !row.is_active) {
+E:\TripSphere\backend\src\routes\auth.js:513: const replacement = newRefreshToken();
+E:\TripSphere\backend\src\routes\auth.js:517: `UPDATE refresh_tokens
+E:\TripSphere\backend\src\routes\auth.js:518: SET revoked_at = NOW(), replaced_by_token_hash = $2
+E:\TripSphere\backend\src\routes\auth.js:519: WHERE id = $1 AND revoked_at IS NULL`,
+E:\TripSphere\backend\src\routes\auth.js:524: `INSERT INTO refresh_tokens
+E:\TripSphere\backend\src\routes\auth.js:525: (user_id, token_hash, expires_at, user_agent, ip_address)
+E:\TripSphere\backend\src\routes\auth.js:558: // LOGOUT — revokes the supplied refresh token.
+E:\TripSphere\backend\src\routes\auth.js:559: router.post("/auth/logout", async (req, res, next) => {
+E:\TripSphere\backend\src\routes\auth.js:560: if (!requireCsrf(req, res)) return;
+E:\TripSphere\backend\src\routes\auth.js:562: const refreshToken = readCookie(req, REFRESH_COOKIE);
+E:\TripSphere\backend\src\routes\auth.js:563: const parsed = refreshSchema.safeParse({ refreshToken });
+E:\TripSphere\backend\src\routes\auth.js:575: `UPDATE refresh_tokens
+E:\TripSphere\backend\src\routes\auth.js:576: SET revoked_at = COALESCE(revoked_at, NOW())
+E:\TripSphere\backend\src\routes\auth.js:577: WHERE token_hash = $1`,
+E:\TripSphere\backend\src\routes\auth.js:578: [hashToken(parsed.data.refreshToken)]
+E:\TripSphere\backend\src\routes\booking.js:82: `SELECT id,room_type_id,check_in,check_out,quantity,status,expires_at
+E:\TripSphere\backend\src\routes\booking.js:102: await c.query("UPDATE inventory_holds SET status='expired' WHERE status='active' AND expires_at<=NOW()");
+E:\TripSphere\backend\src\routes\booking.js:112: `INSERT INTO inventory_holds(room_type_id,guest_id,check_in,check_out,quantity,status,expires_at,idempotency_key)
+E:\TripSphere\backend\src\routes\booking.js:114: RETURNING id,room_type_id,guest_id,check_in,check_out,quantity,status,expires_at,idempotency_key`,

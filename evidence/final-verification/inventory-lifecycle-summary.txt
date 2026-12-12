@@ -1,0 +1,5 @@
+Inventory lifecycle regression
+Hold creation/release: transactionally tested
+Reservation cancellation: transactionally tested when eligible booking exists
+Test transaction: ROLLBACK
+Permanent booking data: preserved

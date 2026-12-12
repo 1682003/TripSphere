@@ -1,0 +1,156 @@
+TRIPSPHERE DEEP INSPECTION
+http://127.0.0.1:18002/health => HTTP 200
+http://127.0.0.1:18002/ => HTTP 200
+http://127.0.0.1:18002/openapi.json => HTTP 200
+Pricing route: /health
+Pricing route: /
+Pricing route: /api/v1/pricing/calculate
+http://127.0.0.1:18002/docs => HTTP 200
+16: app.use(helmet());
+17: app.use(cors({
+21: app.use(express.json({ limit: "1mb" }));
+22: app.use((req, res, next) => {
+27: app.use(pinoHttp({
+750: app.use("/api/v1", bookingRouter);
+751: app.use("/api/v1", lifecycleRouter);
+752: app.use((req, res) => {
+759: app.use((error, req, res, next) => {
+55: app.get("/health", async (req, res) => {
+72: app.get("/api/v1", (req, res) => {
+93: app.get("/api/v1/meta", (req, res) => {
+101: app.get("/api/v1/properties", async (req, res, next) => {
+186: app.get("/api/v1/properties/:id", async (req, res, next) => {
+225: app.get("/api/v1/room-types", async (req, res, next) => {
+264: app.post("/api/v1/reservations", async (req, res, next) => {
+567: app.post("/api/v1/reservations/:id/sandbox-payment", async (req, res, next) => {
+696: app.post("/api/v1/reservations/lookup", async (req, res, next) => {
+12: const PORT = Number(process.env.PORT || 4000);
+14: process.env.PRICING_SERVICE_URL || "http://pricing-service:8001";
+18: origin: (process.env.CORS_ORIGIN || "http://localhost:13311").split(","),
+98: environment: process.env.NODE_ENV || "development"
+
+Dependencies:
+
+
+cors      : 2.8.5
+express   : 5.1.0
+helmet    : 8.1.0
+pg        : 8.16.3
+pino-http : 10.5.0
+zod       : 4.1.12
+
+
+
+
+Dev dependencies:
+
+
+Security schema query exit: 0
+frontend\app\account\page.tsx:121: system must use verified identity and server-side authorization.
+frontend\app\manager\page.tsx:108: authorization must be enforced by authenticated backend APIs.
+backend\src\server.js:504: `INSERT INTO notifications (
+backend\src\server.js:260: email: z.string().trim().email().max(255),
+backend\src\server.js:422: `INSERT INTO guests (full_name, email, phone)
+backend\src\server.js:427: input.guest.email,
+backend\src\server.js:508: $1, 'email', $2, $3, $4, 'pending'
+backend\src\server.js:512: input.guest.email,
+backend\src\server.js:693: email: z.string().trim().email().max(255),
+backend\src\server.js:702: "A valid email and booking reference are required.",
+backend\src\server.js:723: g.email,
+backend\src\server.js:731: WHERE LOWER(g.email) = LOWER($1)
+backend\src\server.js:733: [parsed.data.email, parsed.data.bookingReference]
+backend\src\server.js:738: "No booking matched the supplied email and reference.",
+backend\src\routes\lifecycle.js:9: email: z.string().trim().email().max(255)
+backend\src\routes\lifecycle.js:22: async function findOwnedReservation(queryable, id, bookingReference, email, lock = false) {
+backend\src\routes\lifecycle.js:27: r.hold_id, g.full_name AS guest_name, g.email AS guest_email,
+backend\src\routes\lifecycle.js:44: AND LOWER(g.email) = LOWER($3)
+backend\src\routes\lifecycle.js:46: [id, bookingReference, email]
+backend\src\routes\lifecycle.js:72: "A valid booking reference and guest email are required.");
+backend\src\routes\lifecycle.js:89: parsed.data.email,
+backend\src\routes\lifecycle.js:195: "A valid booking reference and guest email are required.");
+backend\src\routes\lifecycle.js:212: parsed.data.email,
+backend\src\routes\lifecycle.js:350: "Provide bookingReference and guest email to retrieve an itinerary.");
+backend\src\routes\lifecycle.js:363: parsed.data.email
+backend\src\routes\lifecycle.js:392: email: booking.guest_email
+backend\src\server.js:85: "/api/v1/reservations/:id/sandbox-payment",
+backend\src\server.js:486: `INSERT INTO payment_transactions (
+backend\src\server.js:496: `payment-${idempotencyKey}`,
+backend\src\server.js:499: message: "No real payment was collected."
+backend\src\server.js:514: `Booking ${bookingReference} is pending sandbox payment.`
+backend\src\server.js:532: paymentMode: "sandbox"
+backend\src\server.js:543: paymentStatus: "pending",
+backend\src\server.js:567: app.post("/api/v1/reservations/:id/sandbox-payment", async (req, res, next) => {
+backend\src\server.js:592: paymentStatus: "captured",
+backend\src\server.js:606: const paymentResult = await client.query(
+backend\src\server.js:607: `UPDATE payment_transactions
+backend\src\server.js:615: '{"sandbox":true,"realPayment":false}'::jsonb
+backend\src\server.js:621: if (!paymentResult.rowCount) {
+backend\src\server.js:624: res, 409, "PAYMENT_NOT_AVAILABLE",
+backend\src\server.js:639: `UPDATE payment_transactions
+backend\src\server.js:669: 'reservation', $1, 'sandbox_payment_captured',
+backend\src\server.js:670: '{"sandbox":true,"realPayment":false}'::jsonb, $2
+backend\src\server.js:679: paymentStatus: "captured",
+backend\src\server.js:681: message: "Sandbox payment simulated. No real money was charged."
+backend\src\server.js:724: pt.status AS payment_status
+backend\src\server.js:729: LEFT JOIN payment_transactions pt
+backend\src\routes\lifecycle.js:30: pay.id AS payment_id, pay.amount AS payment_amount,
+backend\src\routes\lifecycle.js:31: pay.currency AS payment_currency, pay.status AS payment_status,
+backend\src\routes\lifecycle.js:32: pay.provider AS payment_provider
+backend\src\routes\lifecycle.js:38: SELECT * FROM payment_transactions
+backend\src\routes\lifecycle.js:119: if (booking.payment_status === "captured") {
+backend\src\routes\lifecycle.js:162: paymentStatus: booking.payment_status || "none"
+backend\src\routes\lifecycle.js:177: booking.payment_status === "captured"
+backend\src\routes\lifecycle.js:228: if (!booking.payment_id || booking.payment_status !== "captured") {
+backend\src\routes\lifecycle.js:230: return fail(res, req, 409, "CAPTURED_PAYMENT_NOT_FOUND",
+backend\src\routes\lifecycle.js:231: "No captured payment is available for refund.");
+backend\src\routes\lifecycle.js:237: WHERE payment_id = $1
+backend\src\routes\lifecycle.js:240: [booking.payment_id]
+backend\src\routes\lifecycle.js:270: Number(booking.payment_amount) * refundPercent / 100
+backend\src\routes\lifecycle.js:289: (payment_id, amount, status, provider_reference, reason)
+backend\src\routes\lifecycle.js:291: RETURNING id, payment_id, amount, status, provider_reference, created_at`,
+backend\src\routes\lifecycle.js:293: booking.payment_id,
+backend\src\routes\lifecycle.js:295: `sandbox-refund-${booking.payment_id}`,
+backend\src\routes\lifecycle.js:300: if (Number(amount) >= Number(booking.payment_amount)) {
+backend\src\routes\lifecycle.js:302: `UPDATE payment_transactions
+backend\src\routes\lifecycle.js:305: [booking.payment_id]
+backend\src\routes\lifecycle.js:332: realPaymentProviderUsed: false
+backend\src\routes\lifecycle.js:400: payment: booking.payment_id ? {
+backend\src\routes\lifecycle.js:401: provider: booking.payment_provider,
+backend\src\routes\lifecycle.js:402: status: booking.payment_status,
+backend\src\routes\lifecycle.js:403: currency: booking.payment_currency
+backend\src\server.js:487: reservation_id, provider,
+backend\src\server.js:489: idempotency_key, provider_payload
+backend\src\server.js:609: provider_reference = COALESCE(
+backend\src\server.js:610: provider_reference,
+backend\src\server.js:614: provider_payload = provider_payload ||
+backend\src\routes\lifecycle.js:32: pay.provider AS payment_provider
+backend\src\routes\lifecycle.js:235: `SELECT id, amount, status, provider_reference
+backend\src\routes\lifecycle.js:289: (payment_id, amount, status, provider_reference, reason)
+backend\src\routes\lifecycle.js:291: RETURNING id, payment_id, amount, status, provider_reference, created_at`,
+backend\src\routes\lifecycle.js:332: realPaymentProviderUsed: false
+backend\src\routes\lifecycle.js:401: provider: booking.payment_provider,
+backend\src\db.js:8: idleTimeoutMillis: 30000,
+backend\src\db.js:9: connectionTimeoutMillis: 5000,
+backend\src\server.js:406: signal: AbortSignal.timeout(8000),
+backend\src\server.js:781: setTimeout(() => process.exit(1), 10000).unref();
+backend\src\server.js:277: const idempotencyKey =
+backend\src\server.js:278: String(req.headers["idempotency-key"] || req.body.idempotencyKey || "")
+backend\src\server.js:280: if (idempotencyKey.length < 8 || idempotencyKey.length > 200) {
+backend\src\server.js:282: res, 400, "IDEMPOTENCY_KEY_REQUIRED",
+backend\src\server.js:283: "Provide an idempotency key between 8 and 200 characters.",
+backend\src\server.js:321: WHERE r.idempotency_key = $1`,
+backend\src\server.js:322: [idempotencyKey]
+backend\src\server.js:342: WHERE idempotency_key = $1`,
+backend\src\server.js:343: [idempotencyKey]
+backend\src\server.js:437: status, expires_at, idempotency_key
+backend\src\server.js:446: input.rooms, idempotencyKey
+backend\src\server.js:459: hold_id, idempotency_key
+backend\src\server.js:481: idempotencyKey
+backend\src\server.js:489: idempotency_key, provider_payload
+backend\src\server.js:496: `payment-${idempotencyKey}`,
+backend\src\routes\booking.js:73: const key = String(req.get("Idempotency-Key") || req.body.idempotencyKey || "").trim();
+backend\src\routes\booking.js:75: return error(res, req, 400, "IDEMPOTENCY_KEY_REQUIRED", "Provide an idempotency key of 8 to 200 characters.");
+backend\src\routes\booking.js:83: FROM inventory_holds WHERE idempotency_key=$1`, [key]);
+backend\src\routes\booking.js:112: `INSERT INTO inventory_holds(room_type_id,guest_id,check_in,check_out,quantity,status,expires_at,idempotency_key)
+backend\src\routes\booking.js:114: RETURNING id,room_type_id,guest_id,check_in,check_out,quantity,status,expires_at,idempotency_key`,
+backend\src\routes\booking.js:124: if (e.code === "23505") return error(res, req, 409, "IDEMPOTENCY_CONFLICT", "Idempotency key already used.");

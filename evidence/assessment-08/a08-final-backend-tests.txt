@@ -1,0 +1,42 @@
+﻿Γ£ö API health endpoint returns a response (44.9896ms)
+Γ£ö API metadata endpoint returns TripSphere information (11.0508ms)
+Γ£ö Property search rejects invalid page number (4.0843ms)
+Γ£ö Property search rejects excessive page size (4.3496ms)
+Γ£ö Unknown API route returns 404 (4.0037ms)
+Γ£ö Concurrent inventory holds cannot overbook the final available room (161.3672ms)
+Γ£ö Concurrent identical idempotency keys return the same hold instead of creating duplicates (33.7511ms)
+Γ£ö Reusing a hold idempotency key with a different payload is rejected (28.0092ms)
+Γ£ö A08 payment signature deterministic and verified (1.7415ms)
+Γ£ö A08 payment signature rejects changed, malformed and missing signatures (0.4493ms)
+Γ£ö A08 geocoder normalizes known locations and does not invent coordinates (0.5847ms)
+Γ£ö A08 inventory validation rejects invalid IDs, dates and room quantities (3.6319ms)
+Γ£ö A08 callback rejects invalid payload, invalid signature, missing reservation and amount mismatch (133.8627ms)
+Γ£ö A08 captured callback confirms reservation, converts hold and is idempotent (49.826ms)
+Γ£ö A08 failed payment callback fails reservation and releases hold (32.7602ms)
+Γ£ö A08 captured callback after hold expiration fails safely and expires hold (38.8963ms)
+Γ£ö A08 email queue and dispatch endpoints enforce authentication and admin role (59.0735ms)
+Γ£ö Cancellation rejects missing guest verification details (46.194ms)
+Γ£ö Refund rejects missing guest verification details (9.4764ms)
+Γ£ö Itinerary requires booking reference and guest email (5.4441ms)
+Γ£ö Guest reservation, idempotency, sandbox payment and lookup (121.6083ms)
+Γ£ö Reservation rejects invalid stay dates (3.4843ms)
+Γ£ö Reservation lookup rejects invalid input (3.7605ms)
+Γ£ö registration creates traveler and sets HttpOnly refresh cookie (98.8988ms)
+Γ£ö weak password registration is rejected (9.8577ms)
+Γ£ö duplicate email registration is rejected (50.8228ms)
+Γ£ö login returns access token and rotates browser session cookies (47.1671ms)
+Γ£ö incorrect password is rejected (40.7782ms)
+Γ£ö current account requires bearer authentication (2.8809ms)
+Γ£ö traveler can access own profile (50.9622ms)
+Γ£ö traveler is denied platform admin endpoint (48.1475ms)
+Γ£ö refresh rotation requires CSRF and replaces refresh cookie (58.9291ms)
+Γ£ö refresh rejects missing CSRF token (68.7432ms)
+Γ£ö logout revokes refresh cookie session (66.0908ms)
+Γä╣ tests 34
+Γä╣ suites 0
+Γä╣ pass 34
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 32139.6652

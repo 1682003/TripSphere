@@ -1,0 +1,38 @@
+[
+    {
+        "Service":  "postgres",
+        "State":  "running",
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped"
+    },
+    {
+        "Service":  "redis",
+        "State":  "running",
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped"
+    },
+    {
+        "Service":  "backend",
+        "State":  "running",
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped"
+    },
+    {
+        "Service":  "pricing-service",
+        "State":  "running",
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped"
+    },
+    {
+        "Service":  "frontend",
+        "State":  "running",
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped"
+    },
+    {
+        "Service":  "search-service",
+        "State":  "running",
+        "Health":  "healthy",
+        "RestartPolicy":  "unless-stopped"
+    }
+]

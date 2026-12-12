@@ -1,0 +1,7 @@
+"Check","Result"
+"Backend automated tests","PASS"
+"Frontend automated tests","PASS"
+"Frontend production build","PASS"
+"Backend service","HTTP 200"
+"Frontend service","HTTP 200"
+"Pricing service","HTTP 200"

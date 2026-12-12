@@ -1,0 +1,502 @@
+10: import { promisify } from "node:util";
+100:
+101:   const payload = Buffer.from(JSON.stringify({
+102:     sub: user.id,
+103:     role: user.role,
+104:     iat: now,
+105:     exp: now + ACCESS_TTL_SECONDS,
+106:     iss: "tripsphere-api",
+107:     aud: "tripsphere-client"
+108:   })).toString("base64url");
+109:
+11: import { z } from "zod";
+110:   const unsigned = `${header}.${payload}`;
+111:   const signature = createHmac("sha256", secret())
+112:     .update(unsigned)
+113:     .digest("base64url");
+114:
+115:   return `${unsigned}.${signature}`;
+116: }
+117:
+118: function verifyAccessToken(token) {
+119:   if (typeof token !== "string" || token.length > 4096) return null;
+12:
+120:
+121:   const parts = token.split(".");
+122:   if (parts.length !== 3) return null;
+123:
+124:   const [headerPart, payloadPart, signaturePart] = parts;
+125:
+126:   let header;
+127:   let payload;
+13: const router = Router();
+139:     .update(`${headerPart}.${payloadPart}`)
+14: const scrypt = promisify(scryptCallback);
+140:     .digest("base64url");
+141:
+142:   if (!safeEqual(signaturePart, expected)) return null;
+143:
+144:   const now = Math.floor(Date.now() / 1000);
+145:
+15:
+150:   return payload;
+151: }
+152:
+153: function newRefreshToken() {
+154:   return randomBytes(48).toString("base64url");
+155: }
+156:
+159:     id: user.id,
+16: const ACCESS_TTL_SECONDS = 15 * 60;
+160:     fullName: user.full_name,
+161:     email: user.email,
+162:     role: user.role,
+163:     createdAt: user.created_at
+164:   };
+165: }
+17: const REFRESH_TTL_DAYS = 7;
+171:   });
+172: }
+173:
+174: async function createRefreshSession(client, user, req) {
+175:   const token = newRefreshToken();
+176:   const tokenHash = hashToken(token);
+177:
+178:   await client.query(
+179:     `INSERT INTO refresh_tokens
+18: const PASSWORD_KEY_LENGTH = 64;
+180:       (user_id, token_hash, expires_at, user_agent, ip_address)
+181:      VALUES
+182:       ($1, $2, NOW() + ($3 * INTERVAL '1 day'), $4, $5)`,
+183:     [
+184:       user.id,
+185:       tokenHash,
+186:       REFRESH_TTL_DAYS,
+187:       String(req.get("user-agent") || "").slice(0, 500),
+188:       req.ip || null
+189:     ]
+19:
+190:   );
+191:
+192:   return token;
+193: }
+194:
+195: const REFRESH_COOKIE = "ts_refresh";
+196: const CSRF_COOKIE = "ts_csrf";
+197:
+198: function cookieOptions(httpOnly) {
+199:   return {
+2: import { pool } from "../db.js";
+20: const registerSchema = z.object({
+200:     httpOnly,
+201:     secure: process.env.NODE_ENV === "production",
+202:     sameSite: "lax",
+203:     path: httpOnly ? "/api/v1/auth" : "/",
+204:     maxAge: REFRESH_TTL_DAYS * 86400 * 1000
+205:   };
+206: }
+207:
+208: function readCookie(req, name) {
+209:   const header = String(req.headers.cookie || "");
+21:   fullName: z.string().trim().min(2).max(150),
+210:   const item = header.split(";").map(value => value.trim())
+211:     .find(value => value.startsWith(`${name}=`));
+212:   return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
+213: }
+214:
+215: function csrfValid(req) {
+216:   const cookieToken = readCookie(req, CSRF_COOKIE);
+217:   const headerToken = String(req.headers["x-csrf-token"] || "");
+218:   return Boolean(cookieToken && headerToken && safeEqual(cookieToken, headerToken));
+219: }
+22:   email: z.string().trim().email().max(255),
+220:
+221: function requireCsrf(req, res) {
+222:   if (!csrfValid(req)) {
+223:     responseError(
+224:       res, req, 403, "CSRF_VALIDATION_FAILED",
+225:       "A valid CSRF token is required for this session action."
+226:     );
+227:     return false;
+228:   }
+229:   return true;
+23:   password: z.string().min(12).max(128)
+230: }
+231:
+232: function clearAuthCookies(res) {
+233:   res.clearCookie(REFRESH_COOKIE, {
+234:     httpOnly: true,
+235:     secure: process.env.NODE_ENV === "production",
+236:     sameSite: "lax",
+237:     path: "/api/v1/auth"
+238:   });
+239:   res.clearCookie(CSRF_COOKIE, {
+24: });
+240:     secure: process.env.NODE_ENV === "production",
+241:     sameSite: "lax",
+242:     path: "/"
+243:   });
+244: }
+245:
+246: function authResponse(user, refreshToken, res) {
+247:   const csrfToken = randomBytes(32).toString("base64url");
+248:
+249:   res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(true));
+25:
+250:   res.cookie(CSRF_COOKIE, csrfToken, cookieOptions(false));
+251:
+252:   return {
+253:     data: {
+254:       user: publicUser(user),
+255:       accessToken: signAccessToken(user),
+256:       tokenType: "Bearer",
+257:       expiresIn: ACCESS_TTL_SECONDS,
+258:       csrfToken,
+259:       refreshExpiresIn: REFRESH_TTL_DAYS * 86400
+26: const loginSchema = z.object({
+260:     }
+261:   };
+262: }
+265: // For multi-instance production deployments, replace with shared Redis limits.
+266: const attempts = new Map();
+267:
+268: function loginRateLimit(req, res, next) {
+269:   const key = `${req.ip || "unknown"}:${String(req.body?.email || "").toLowerCase()}`;
+27:   email: z.string().trim().email().max(255),
+270:   const now = Date.now();
+271:   const previous = attempts.get(key);
+28:   password: z.string().min(1).max(128)
+29: });
+293:
+294:     if (!match) {
+295:       return responseError(res, req, 401, "AUTHENTICATION_REQUIRED",
+296:         "A valid bearer access token is required.");
+297:     }
+298:
+299:     const claims = verifyAccessToken(match[1]);
+3: import {
+30:
+300:
+301:     if (!claims) {
+302:       return responseError(res, req, 401, "INVALID_ACCESS_TOKEN",
+303:         "The access token is invalid or expired.");
+304:     }
+305:
+306:     const result = await pool.query(
+307:       `SELECT id, full_name, email, role, is_active, created_at
+308:        FROM users
+309:        WHERE id = $1 AND is_active = TRUE`,
+31: const refreshSchema = z.object({
+310:       [claims.sub]
+317:
+318:     const user = result.rows[0];
+319:
+32:   refreshToken: z.string().min(40).max(200)
+320:     // Never trust a role supplied by the client or stale JWT claims.
+321:     req.user = {
+322:       id: user.id,
+323:       fullName: user.full_name,
+324:       email: user.email,
+325:       role: user.role,
+326:       createdAt: user.created_at
+327:     };
+328:
+33: });
+332:   }
+333: }
+334:
+335: export function requireRoles(...allowedRoles) {
+336:   return (req, res, next) => {
+337:     if (!req.user) {
+338:       return responseError(res, req, 401, "AUTHENTICATION_REQUIRED",
+339:         "Authentication is required.");
+34:
+340:     }
+341:
+342:     if (!allowedRoles.includes(req.user.role)) {
+343:       return responseError(res, req, 403, "FORBIDDEN",
+344:         "Your account does not have permission to perform this action.");
+345:     }
+349: }
+35: const secret = () => {
+350:
+351: // REGISTER â€” public registration always creates a traveler.
+352: // Privileged roles cannot be selected through this endpoint.
+353: router.post("/auth/register", async (req, res, next) => {
+354:   const parsed = registerSchema.safeParse(req.body);
+355:
+356:   if (!parsed.success) {
+357:     return responseError(res, req, 400, "VALIDATION_ERROR",
+358:       "Provide a name, valid email and password of at least 12 characters.");
+359:   }
+360:
+361:   const client = await pool.connect();
+362:
+363:   try {
+364:     const email = parsed.data.email.toLowerCase();
+365:     const passwordHash = await hashPassword(parsed.data.password);
+366:
+367:     await client.query("BEGIN");
+368:
+369:     const inserted = await client.query(
+370:       `INSERT INTO users (full_name, email, password_hash, role)
+371:        VALUES ($1, $2, $3, 'traveler')
+372:        RETURNING id, full_name, email, role, created_at`,
+373:       [parsed.data.fullName, email, passwordHash]
+374:     );
+375:
+376:     const user = inserted.rows[0];
+377:     const refreshToken = await createRefreshSession(client, user, req);
+378:
+379:     await client.query(
+380:       `INSERT INTO audit_logs
+382:        VALUES ($1, 'user', $1, 'user_registered', $2::jsonb, $3)`,
+383:       [
+384:         user.id,
+385:         JSON.stringify({ role: "traveler" }),
+386:         req.requestId
+387:       ]
+388:     );
+390:     await client.query("COMMIT");
+391:
+392:     return res.status(201).json({
+393:       ...authResponse(user, refreshToken, res),
+394:       requestId: req.requestId
+395:     });
+396:   } catch (error) {
+4:   randomBytes,
+408: });
+409:
+410: // LOGIN
+411: router.post("/auth/login", loginRateLimit, async (req, res, next) => {
+412:   const parsed = loginSchema.safeParse(req.body);
+413:
+414:   if (!parsed.success) {
+415:     return responseError(res, req, 400, "VALIDATION_ERROR",
+416:       "Provide a valid email and password.");
+417:   }
+418:
+419:   const client = await pool.connect();
+42:   return value;
+420:
+421:   try {
+422:     const result = await client.query(
+423:       `SELECT id, full_name, email, password_hash, role, is_active, created_at
+424:        FROM users
+425:        WHERE LOWER(email) = LOWER($1)
+426:        LIMIT 1`,
+429:
+43: };
+430:     const user = result.rows[0];
+431:     const valid = user
+432:       ? await verifyPassword(parsed.data.password, user.password_hash)
+433:       : false;
+434:
+435:     if (!user || !valid || !user.is_active) {
+436:       return responseError(res, req, 401, "INVALID_CREDENTIALS",
+437:         "Email or password is incorrect.");
+438:     }
+439:
+44:
+440:     attempts.delete(`${req.ip || "unknown"}:${parsed.data.email.toLowerCase()}`);
+441:
+442:     await client.query("BEGIN");
+443:
+444:     const refreshToken = await createRefreshSession(client, user, req);
+445:
+446:     await client.query(
+447:       `INSERT INTO audit_logs
+45: const hashToken = (value) =>
+453:     await client.query("COMMIT");
+454:
+455:     return res.json({
+456:       ...authResponse(user, refreshToken, res),
+457:       requestId: req.requestId
+458:     });
+459:   } catch (error) {
+46:   createHash("sha256").update(value).digest("hex");
+464:   }
+465: });
+466:
+467: // REFRESH â€” one-time rotation. Previous refresh token is revoked.
+468: router.post("/auth/refresh", async (req, res, next) => {
+469:   if (!requireCsrf(req, res)) return;
+47:
+470:
+471:   const refreshToken = readCookie(req, REFRESH_COOKIE);
+472:   const parsed = refreshSchema.safeParse({ refreshToken });
+473:
+474:   if (!parsed.success) {
+475:     clearAuthCookies(res);
+476:     return responseError(res, req, 401, "INVALID_REFRESH_TOKEN",
+477:       "A valid refresh session is required.");
+478:   }
+479:
+48: const safeEqual = (a, b) => {
+480:   const client = await pool.connect();
+481:
+482:   try {
+483:     const oldHash = hashToken(parsed.data.refreshToken);
+484:
+485:     await client.query("BEGIN");
+486:
+487:     const result = await client.query(
+488:       `SELECT rt.id AS token_id, rt.user_id, rt.expires_at, rt.revoked_at,
+489:               u.id, u.full_name, u.email, u.role, u.is_active, u.created_at
+49:   const left = Buffer.from(String(a));
+490:        FROM refresh_tokens rt
+491:        JOIN users u ON u.id = rt.user_id
+492:        WHERE rt.token_hash = $1
+493:        FOR UPDATE OF rt`,
+494:       [oldHash]
+495:     );
+496:
+497:     const row = result.rows[0];
+498:
+499:     if (!row || row.revoked_at || new Date(row.expires_at) <= new Date() || !row.is_active) {
+5:   createHash,
+500:       await client.query("ROLLBACK");
+501:       return responseError(res, req, 401, "REFRESH_TOKEN_REJECTED",
+502:         "The refresh token is expired, revoked or invalid.");
+503:     }
+504:
+505:     const user = {
+506:       id: row.user_id,
+507:       full_name: row.full_name,
+508:       email: row.email,
+509:       role: row.role,
+510:       created_at: row.created_at
+511:     };
+512:
+513:     const replacement = newRefreshToken();
+514:     const replacementHash = hashToken(replacement);
+515:
+516:     await client.query(
+517:       `UPDATE refresh_tokens
+518:        SET revoked_at = NOW(), replaced_by_token_hash = $2
+519:        WHERE id = $1 AND revoked_at IS NULL`,
+520:       [row.token_id, replacementHash]
+521:     );
+522:
+523:     await client.query(
+524:       `INSERT INTO refresh_tokens
+525:         (user_id, token_hash, expires_at, user_agent, ip_address)
+526:        VALUES
+527:         ($1, $2, NOW() + ($3 * INTERVAL '1 day'), $4, $5)`,
+528:       [
+529:         user.id,
+53:   return timingSafeEqual(left, right);
+530:         replacementHash,
+531:         REFRESH_TTL_DAYS,
+532:         String(req.get("user-agent") || "").slice(0, 500),
+533:         req.ip || null
+534:       ]
+537:     await client.query(
+538:       `INSERT INTO audit_logs
+539:         (actor_id, entity_type, entity_id, action, metadata, request_id)
+54: };
+540:        VALUES ($1, 'user', $1, 'refresh_token_rotated', '{}'::jsonb, $2)`,
+541:       [user.id, req.requestId]
+542:     );
+543:
+55:
+555:   }
+556: });
+557:
+558: // LOGOUT â€” revokes the supplied refresh token.
+559: router.post("/auth/logout", async (req, res, next) => {
+56: async function hashPassword(password) {
+560:   if (!requireCsrf(req, res)) return;
+561:
+562:   const refreshToken = readCookie(req, REFRESH_COOKIE);
+563:   const parsed = refreshSchema.safeParse({ refreshToken });
+564:
+565:   if (!parsed.success) {
+566:     clearAuthCookies(res);
+567:     return res.json({
+568:       data: { loggedOut: true },
+569:       requestId: req.requestId
+57:   const salt = randomBytes(16);
+572:
+573:   try {
+574:     await pool.query(
+575:       `UPDATE refresh_tokens
+576:        SET revoked_at = COALESCE(revoked_at, NOW())
+577:        WHERE token_hash = $1`,
+578:       [hashToken(parsed.data.refreshToken)]
+579:     );
+58:   const derived = await scrypt(password, salt, PASSWORD_KEY_LENGTH, {
+580:
+581:     clearAuthCookies(res);
+582:     return res.json({
+583:       data: { loggedOut: true },
+584:       requestId: req.requestId
+59:     N: 16384,
+596:   });
+597: });
+598:
+599: // PROPERTY MANAGER â€” only properties assigned to the authenticated manager.
+6:   createHmac,
+60:     r: 8,
+600: router.get(
+601:   "/manager/properties",
+602:   authenticate,
+603:   requireRoles("property_manager", "platform_admin"),
+604:   async (req, res, next) => {
+605:     try {
+606:       const result = await pool.query(
+609:          WHERE ($1::text = 'platform_admin' OR manager_id = $2)
+61:     p: 1,
+610:          ORDER BY created_at DESC
+611:          LIMIT 100`,
+612:         [req.user.role, req.user.id]
+613:       );
+614:
+615:       return res.json({
+62:     maxmem: 64 * 1024 * 1024
+622:   }
+623: );
+624:
+625: // PLATFORM ADMIN â€” never returns password hashes or refresh tokens.
+626: router.get(
+627:   "/admin/users",
+628:   authenticate,
+629:   requireRoles("platform_admin"),
+63:   });
+630:   async (req, res, next) => {
+631:     try {
+632:       const result = await pool.query(
+633:         `SELECT id, full_name, email, role, is_active, created_at
+634:          FROM users
+635:          ORDER BY created_at DESC
+636:          LIMIT 200`
+64:
+65:   return `scrypt$16384$8$1$${salt.toString("hex")}$${Buffer.from(derived).toString("hex")}`;
+66: }
+67:
+68: async function verifyPassword(password, stored) {
+69:   try {
+7:   timingSafeEqual,
+70:     const parts = String(stored).split("$");
+71:
+72:     if (parts.length !== 6 || parts[0] !== "scrypt") return false;
+73:     if (parts[1] !== "16384" || parts[2] !== "8" || parts[3] !== "1") return false;
+74:
+75:     const salt = Buffer.from(parts[4], "hex");
+76:     const expected = Buffer.from(parts[5], "hex");
+77:
+78:     if (salt.length !== 16 || expected.length !== PASSWORD_KEY_LENGTH) return false;
+79:
+8:   scrypt as scryptCallback
+80:     const actual = await scrypt(password, salt, PASSWORD_KEY_LENGTH, {
+81:       N: 16384,
+82:       r: 8,
+83:       p: 1,
+9: } from "node:crypto";
+90:   }
+91: }
+92:
+93: function signAccessToken(user) {
+94:   const now = Math.floor(Date.now() / 1000);
+95:
+96:   const header = Buffer.from(JSON.stringify({

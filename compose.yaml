@@ -1,4 +1,4 @@
-﻿services:
+services:
   postgres:
     image: postgres:16-alpine
     container_name: tripsphere-postgres
@@ -85,6 +85,27 @@
     networks:
       - tripsphere-network
 
+  search-service:
+    build:
+      context: ./search-service
+    container_name: tripsphere-search
+    restart: unless-stopped
+    environment:
+      PORT: 8002
+      DATABASE_URL: ${DATABASE_URL}
+    ports:
+      - "18003:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - tripsphere-network
   frontend:
     build:
       context: ./frontend

@@ -1,0 +1,4 @@
+"Endpoint","StatusCode","Result","Error"
+"/api/v1/auth/me","0","REVIEW","A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck'."
+"/api/v1/manager/properties","0","REVIEW","A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck'."
+"/api/v1/admin/users","0","REVIEW","A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck'."

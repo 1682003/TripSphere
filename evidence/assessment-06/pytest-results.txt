@@ -1,0 +1,37 @@
+﻿============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+tests/test_search.py::test_health PASSED                                 [  4%]
+tests/test_search.py::test_root_metadata PASSED                          [  9%]
+tests/test_search.py::test_property_search_success PASSED                [ 13%]
+tests/test_search.py::test_property_search_pagination PASSED             [ 18%]
+tests/test_search.py::test_property_search_rating_filter_validation PASSED [ 22%]
+tests/test_search.py::test_property_search_page_validation PASSED        [ 27%]
+tests/test_search.py::test_property_search_limit_validation PASSED       [ 31%]
+tests/test_search.py::test_property_search_sort_validation PASSED        [ 36%]
+tests/test_search.py::test_search_date_pair_required PASSED              [ 40%]
+tests/test_search.py::test_search_checkout_must_follow_checkin PASSED    [ 45%]
+tests/test_search.py::test_search_rejects_past_checkin PASSED            [ 50%]
+tests/test_search.py::test_recommendations_success PASSED                [ 54%]
+tests/test_search.py::test_recommendation_limit_validation PASSED        [ 59%]
+tests/test_search.py::test_destination_analytics_success PASSED          [ 63%]
+tests/test_search.py::test_destination_analytics_limit_validation PASSED [ 68%]
+tests/test_search.py::test_ranking_score_is_bounded PASSED               [ 72%]
+tests/test_search.py::test_higher_rating_improves_score PASSED           [ 77%]
+tests/test_search.py::test_review_count_improves_confidence_score PASSED [ 81%]
+tests/test_search.py::test_availability_improves_score PASSED            [ 86%]
+tests/test_search.py::test_price_score_rewards_lower_price PASSED        [ 90%]
+tests/test_search.py::test_invalid_date_range_helper PASSED              [ 95%]
+tests/test_search.py::test_missing_date_pair_helper PASSED               [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 22 passed, 1 warning in 0.55s =========================

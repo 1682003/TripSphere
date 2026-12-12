@@ -1,0 +1,4 @@
+"Endpoint","StatusCode","Result","Error"
+"/api/v1/auth/me","401","PASS","The remote server returned an error: (401) Unauthorized."
+"/api/v1/manager/properties","401","PASS","The remote server returned an error: (401) Unauthorized."
+"/api/v1/admin/users","401","PASS","The remote server returned an error: (401) Unauthorized."

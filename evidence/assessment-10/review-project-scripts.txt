@@ -1,0 +1,6 @@
+﻿PRESENT: backend\package.json
+  scripts: start, dev, test, db:migrate, db:migrate:check
+PRESENT: frontend\package.json
+  scripts: dev, build, start, lint
+PRESENT: pricing-service\requirements.txt
+PRESENT: search-service\requirements.txt

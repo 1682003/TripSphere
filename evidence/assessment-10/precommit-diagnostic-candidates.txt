@@ -1,0 +1,2 @@
+﻿backend/a07-api-diagnostic.mjs
+backend/a07-readonly-diagnostic.mjs

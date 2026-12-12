@@ -1,0 +1,52 @@
+﻿ M backend/Dockerfile
+ M backend/package.json
+ M backend/src/server.js
+ M backend/tests/reservations.test.js
+ M compose.yaml
+ M frontend/app/account/page.tsx
+ M frontend/app/manager/page.tsx
+ M frontend/lib/api.ts
+ M pricing-service/app/main.py
+ M pricing-service/tests/test_pricing.py
+?? backend/a07-api-diagnostic.mjs
+?? backend/a07-readonly-diagnostic.mjs
+?? backend/a08-final-migration-check.mjs
+?? backend/db/migrate.js
+?? backend/db/migrations/
+?? backend/src/integrations/
+?? backend/src/inventory.js
+?? backend/src/routes/
+?? backend/src/server.js.before-route-fix
+?? backend/src/server.js.before-route-repair
+?? backend/tests/consistency.test.js
+?? backend/tests/integrations.test.js
+?? backend/tests/lifecycle.test.js
+?? backend/tests/security.test.js
+?? backend/tests/security.test.js.a04-final-backup-20261213-005546
+?? backend/tests/security.test.js.a04-final-verification-20261213-005843
+?? backend/tests/security.test.js.before-a04-closeout-20261213-005238
+?? backend/tests/setup-host-db.js
+?? backups/a05-20261213-010848/
+?? backups/a06-20261213-011206/
+?? backups/a06-final-sql-repair-20261213-011730/
+?? backups/a06-sql-fix-20261213-011502/
+?? backups/a07-20261213-012449/
+?? backups/a07-date-fix-20261213-013936/
+?? backups/a07-deterministic-tests-20261213-013323/
+?? backups/a07-final-20261213-013526/
+?? backups/a07-idempotency-date-fix-20261213-014159/
+?? backups/a07-package-20261213-012817.json
+?? backups/a08-20261213-015058/
+?? backups/a08-final-20261213-015807/
+?? backups/a09-audit-20261213-020434/
+?? backups/a09-final-closeout-20261213-020559/
+?? docs/ASSESSMENT-02-BACKEND-APIS.md
+?? docs/ASSESSMENT-03-RESERVATION-DATABASE.md
+?? docs/ASSESSMENT-04-BOOKING-SECURITY.md
+?? docs/ASSESSMENT-05-PYTHON-PRICING-ENGINE.md
+?? docs/ASSESSMENT-07-RESERVATION-CONSISTENCY.md
+?? docs/ASSESSMENT-08-TRAVEL-INTEGRATIONS.md
+?? docs/ASSESSMENT-09-DOCKER-TRAVEL-STACK.md
+?? evidence/
+?? frontend/lib/session.ts
+?? search-service/
