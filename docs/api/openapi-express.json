@@ -1,0 +1,1248 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TripSphere Booking API",
+    "version": "1.0.0",
+    "description": "Source-derived route inventory. Generic schemas are not verified field-level contracts."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:14011"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "GET /admin/users",
+        "operationId": "get__admin_users",
+        "description": "Source: backend/src/routes/auth.js, line 626. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 626
+      }
+    },
+    "/api/v1": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1",
+        "operationId": "get__api_v1",
+        "description": "Source: backend/src/server.js, line 74. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 74
+      }
+    },
+    "/api/v1/meta": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/meta",
+        "operationId": "get__api_v1_meta",
+        "description": "Source: backend/src/server.js, line 100. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 100
+      }
+    },
+    "/api/v1/properties": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/properties",
+        "operationId": "get__api_v1_properties",
+        "description": "Source: backend/src/server.js, line 108. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 108
+      }
+    },
+    "/api/v1/properties/{id}": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/properties/{id}",
+        "operationId": "get__api_v1_properties_id",
+        "description": "Source: backend/src/server.js, line 193. Consult the source handler and validators for exact business contracts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 193
+      }
+    },
+    "/api/v1/reservations": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "POST /api/v1/reservations",
+        "operationId": "post__api_v1_reservations",
+        "description": "Source: backend/src/server.js, line 271. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 271,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/{id}/sandbox-payment": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "POST /api/v1/reservations/{id}/sandbox-payment",
+        "operationId": "post__api_v1_reservations_id_sandbox_payment",
+        "description": "Source: backend/src/server.js, line 579. Consult the source handler and validators for exact business contracts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 579,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reservations/lookup": {
+      "post": {
+        "tags": [
+          "api"
+        ],
+        "summary": "POST /api/v1/reservations/lookup",
+        "operationId": "post__api_v1_reservations_lookup",
+        "description": "Source: backend/src/server.js, line 708. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 708,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/room-types": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/room-types",
+        "operationId": "get__api_v1_room_types",
+        "description": "Source: backend/src/server.js, line 232. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 232
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "POST /auth/login",
+        "operationId": "post__auth_login",
+        "description": "Source: backend/src/routes/auth.js, line 411. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 411,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "POST /auth/logout",
+        "operationId": "post__auth_logout",
+        "description": "Source: backend/src/routes/auth.js, line 559. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 559,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "GET /auth/me",
+        "operationId": "get__auth_me",
+        "description": "Source: backend/src/routes/auth.js, line 592. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 592
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "POST /auth/refresh",
+        "operationId": "post__auth_refresh",
+        "description": "Source: backend/src/routes/auth.js, line 468. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 468,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "POST /auth/register",
+        "operationId": "post__auth_register",
+        "description": "Source: backend/src/routes/auth.js, line 353. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 353,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/availability": {
+      "get": {
+        "tags": [
+          "availability"
+        ],
+        "summary": "GET /availability",
+        "operationId": "get__availability",
+        "description": "Source: backend/src/routes/booking.js, line 21. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/booking.js",
+        "x-source-line": 21
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "GET /health",
+        "operationId": "get__health",
+        "description": "Source: backend/src/server.js, line 57. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/server.js",
+        "x-source-line": 57
+      }
+    },
+    "/integrations/email/mock-dispatch": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "POST /integrations/email/mock-dispatch",
+        "operationId": "post__integrations_email_mock_dispatch",
+        "description": "Source: backend/src/routes/integrations.js, line 420. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/integrations.js",
+        "x-source-line": 420,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/email/queue": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "POST /integrations/email/queue",
+        "operationId": "post__integrations_email_queue",
+        "description": "Source: backend/src/routes/integrations.js, line 437. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/integrations.js",
+        "x-source-line": 437,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/inventory/{roomTypeId}": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "GET /integrations/inventory/{roomTypeId}",
+        "operationId": "get__integrations_inventory_roomTypeId",
+        "description": "Source: backend/src/routes/integrations.js, line 398. Consult the source handler and validators for exact business contracts.",
+        "parameters": [
+          {
+            "name": "roomTypeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/integrations.js",
+        "x-source-line": 398
+      }
+    },
+    "/integrations/maps/geocode": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "GET /integrations/maps/geocode",
+        "operationId": "get__integrations_maps_geocode",
+        "description": "Source: backend/src/routes/integrations.js, line 384. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/integrations.js",
+        "x-source-line": 384
+      }
+    },
+    "/integrations/payment/callback": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "POST /integrations/payment/callback",
+        "operationId": "post__integrations_payment_callback",
+        "description": "Source: backend/src/routes/integrations.js, line 59. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/integrations.js",
+        "x-source-line": 59,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory-holds": {
+      "post": {
+        "tags": [
+          "inventory-holds"
+        ],
+        "summary": "POST /inventory-holds",
+        "operationId": "post__inventory_holds",
+        "description": "Source: backend/src/routes/booking.js, line 75. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/booking.js",
+        "x-source-line": 75,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/properties": {
+      "get": {
+        "tags": [
+          "manager"
+        ],
+        "summary": "GET /manager/properties",
+        "operationId": "get__manager_properties",
+        "description": "Source: backend/src/routes/auth.js, line 600. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/auth.js",
+        "x-source-line": 600
+      }
+    },
+    "/reservations/{id}/cancel": {
+      "post": {
+        "tags": [
+          "reservations"
+        ],
+        "summary": "POST /reservations/{id}/cancel",
+        "operationId": "post__reservations_id_cancel",
+        "description": "Source: backend/src/routes/lifecycle.js, line 67. Consult the source handler and validators for exact business contracts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/lifecycle.js",
+        "x-source-line": 67,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservations/{id}/itinerary": {
+      "get": {
+        "tags": [
+          "reservations"
+        ],
+        "summary": "GET /reservations/{id}/itinerary",
+        "operationId": "get__reservations_id_itinerary",
+        "description": "Source: backend/src/routes/lifecycle.js, line 345. Consult the source handler and validators for exact business contracts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/lifecycle.js",
+        "x-source-line": 345
+      }
+    },
+    "/reservations/{id}/refund": {
+      "post": {
+        "tags": [
+          "reservations"
+        ],
+        "summary": "POST /reservations/{id}/refund",
+        "operationId": "post__reservations_id_refund",
+        "description": "Source: backend/src/routes/lifecycle.js, line 190. Consult the source handler and validators for exact business contracts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "backend/src/routes/lifecycle.js",
+        "x-source-line": 190,
+        "requestBody": {
+          "required": false,
+          "description": "Verify exact request fields against source handlers and validators.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

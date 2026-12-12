@@ -1,0 +1,258 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TripSphere Search API",
+    "version": "1.0.0",
+    "description": "Source-derived route inventory. Generic schemas are not verified field-level contracts."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18003"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "general"
+        ],
+        "summary": "GET /",
+        "operationId": "get__",
+        "description": "Source: search-service/app/main.py, line 349. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "search-service/app/main.py",
+        "x-source-line": 349
+      }
+    },
+    "/api/v1/analytics/destinations": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/analytics/destinations",
+        "operationId": "get__api_v1_analytics_destinations",
+        "description": "Source: search-service/app/main.py, line 458. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "search-service/app/main.py",
+        "x-source-line": 458
+      }
+    },
+    "/api/v1/recommendations": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/recommendations",
+        "operationId": "get__api_v1_recommendations",
+        "description": "Source: search-service/app/main.py, line 408. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "search-service/app/main.py",
+        "x-source-line": 408
+      }
+    },
+    "/api/v1/search/properties": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "summary": "GET /api/v1/search/properties",
+        "operationId": "get__api_v1_search_properties",
+        "description": "Source: search-service/app/main.py, line 363. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "search-service/app/main.py",
+        "x-source-line": 363
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "GET /health",
+        "operationId": "get__health",
+        "description": "Source: search-service/app/main.py, line 327. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "search-service/app/main.py",
+        "x-source-line": 327
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "ready"
+        ],
+        "summary": "GET /ready",
+        "operationId": "get__ready",
+        "description": "Source: search-service/app/main.py, line 332. Consult the source handler and validators for exact business contracts.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response; inspect handler for exact schema."
+          },
+          "201": {
+            "description": "Resource created, where applicable."
+          },
+          "400": {
+            "description": "Invalid request or business validation failure."
+          },
+          "401": {
+            "description": "Authentication required or invalid."
+          },
+          "403": {
+            "description": "Caller is not authorized."
+          },
+          "404": {
+            "description": "Resource not found."
+          },
+          "409": {
+            "description": "Conflict or invalid state transition."
+          },
+          "500": {
+            "description": "Unexpected server error."
+          }
+        },
+        "x-source-file": "search-service/app/main.py",
+        "x-source-line": 332
+      }
+    }
+  }
+}
